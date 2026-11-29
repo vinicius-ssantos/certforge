@@ -34,7 +34,7 @@ O produto é guiado por cinco princípios:
 | `v0.6.0` | Study Planner | Receber planos de estudo e previsões de prontidão baseados em evidências |
 | `v0.7.0` | AI Study Assistant | Usar IA para explicações complementares e geração de prática |
 
-As versões até a `v0.3.0` foram publicadas; a `v0.4.0` está em revisão de release candidate. As versões posteriores permanecem hipóteses de produto.
+As versões até a `v0.4.0` foram publicadas no GitHub. As versões posteriores permanecem hipóteses de produto.
 
 O Interview Prep é uma direção de produto futura e paralela. Não faz parte da `v0.1.0` e não está automaticamente atribuído a uma das releases numeradas acima. Seu desenho deve reaproveitar primitivas de estudo já comprovadas, sem enfraquecer a correção específica das certificações nem a disciplina de escopo.
 
@@ -83,9 +83,9 @@ A documentação completa está disponível em português em [`docs-pt-br/`](doc
 
 ## Status do projeto
 
-**A `v0.4.0` Code Analysis está em preparação para release; a última versão publicada é a `v0.3.0`.** Depois de finalizar um simulado, o aluno pode consultar código Java fixo e a saída verificada com as explicações. Durante o simulado ativo, o gabarito permanece protegido. Melhoramos também a navegação, a acessibilidade por teclado e as telas móveis.
+**A `v0.4.0` Code Analysis é a última versão publicada no GitHub.** Depois de finalizar um simulado, o aluno pode consultar código Java fixo e a saída verificada com as explicações. Durante o simulado ativo, o gabarito permanece protegido. Melhoramos também a navegação, a acessibilidade por teclado e as telas móveis.
 
-Consulte a [revisão de prontidão](docs/release/v0.4.0-readiness.md) e as [notas em preparação](docs/release/v0.4.0-release-notes.md). **Ainda não foram criados a tag v0.4.0, uma GitHub Release ou um deploy de produção.**
+Consulte a [release no GitHub](https://github.com/vinicius-ssantos/certforge/releases/tag/v0.4.0), a [revisão histórica de prontidão](docs/release/v0.4.0-readiness.md) e as [notas de release](docs/release/v0.4.0-release-notes.md). A publicação no GitHub não confirma o estado de um deploy de produção.
 
 
 ### Experimente

@@ -32,7 +32,7 @@ The product is guided by five principles:
 | `v0.6.0` | Study Planner | Receive evidence-based study plans and readiness forecasts |
 | `v0.7.0` | AI Study Assistant | Use AI for supplementary explanations and practice generation |
 
-Releases through `v0.3.0` are published; `v0.4.0` is in release-candidate review. Later releases remain product hypotheses.
+Releases through `v0.4.0` are published on GitHub. Later releases remain product hypotheses.
 
 Interview Prep is a parallel future product direction, not part of `v0.1.0` and not automatically assigned to one of the numbered releases above. Its design must reuse proven study primitives without weakening certification-specific correctness or scope discipline.
 
@@ -81,9 +81,9 @@ The initial source of truth will be PostgreSQL. A future Java runner will be dep
 
 ## Project status
 
-**`v0.4.0` Code Analysis is a release candidate; the last published version remains `v0.3.0`.** Completed timed mock reviews now show prevalidated Java source and recorded output beside authored explanations. Active mocks still conceal solution material. Navigation, mobile presentation and keyboard accessibility have also improved.
+**`v0.4.0` Code Analysis is the latest published GitHub release.** Completed timed mock reviews show prevalidated Java source and recorded output beside authored explanations. Active mocks still conceal solution material. Navigation, mobile presentation and keyboard accessibility have also improved.
 
-See the [readiness review](docs/release/v0.4.0-readiness.md) and [draft release notes](docs/release/v0.4.0-release-notes.md). **No `v0.4.0` tag, public GitHub Release or production deployment has occurred.**
+See the [GitHub release](https://github.com/vinicius-ssantos/certforge/releases/tag/v0.4.0), [historical readiness review](docs/release/v0.4.0-readiness.md) and [release notes](docs/release/v0.4.0-release-notes.md). The GitHub release does not establish the state of any production deployment.
 
 
 ### Try it
