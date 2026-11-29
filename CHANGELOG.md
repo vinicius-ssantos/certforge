@@ -18,7 +18,7 @@ The project follows Semantic Versioning. Changes land under `Unreleased` and mov
 
 - Review practice now respects the configured session size when the queue is expanded, submits the first matching batch in priority order, and labels the action with the submitted count (#421).
 
-### Candidate v0.4.0 — Code Analysis (not tagged)
+## [0.4.0] - 2026-11-19
 
 - Terminal mock-review questions now show fixed Java source and recorded output beside authored option explanations; active mock solution data remains withheld (PR #416).
 - Improved responsive learning navigation, review continuation, accessible code and keyboard focus behavior (PR #412).
