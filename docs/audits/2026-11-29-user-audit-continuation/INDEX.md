@@ -10,7 +10,7 @@
 
 ## Resumo desta etapa
 
-- Reutilizada a sessão de entrevista `f5ad0f9a-7a26-41f2-9242-e4d609a1b540`, iniciada pela interface com os 12 tópicos selecionados e 20 itens.
+- Capturas duraveis: 90 herdadas (53 prior-r2 + 37 continuation-r3) e 9 novas em continuation-r4; total 99 imagens. Todas as nove novas foram relidas do checkout e inspecionadas.
 - Os 20 itens retornados pelo fluxo tinham `type=SINGLE_CHOICE`; a interface de preparação mostrou seleção de tópicos e quantidade, sem seletor de resposta guiada. Não foi possível alcançar uma resposta guiada sem contornar a jornada normal. Portanto, resposta guiada e sua apresentação nas evidências **permanecem não testadas** nesta etapa.
 - Seis questões objetivas novas foram respondidas na sessão (LSP, Java Memory Model, SRP, ISP, serviço de domínio e contract testing). Gabaritos e explicações exibidos estavam coerentes com os conceitos solicitados. Isso é somente uma amostra; não aprova a base inteira. O payload de sessão não contém campo de referência/citação. Na questão de Java Memory Model a explicação menciona JLS §17.5; as demais não exibiram fonte externa verificável. A proveniência externa dessas questões permanece não verificada.
 - No teste manual de teclado da questão de contract testing, Tab alcançou os grupos de resposta/confiança e os botões; Space selecionou a alternativa, setas mudaram confiança e Enter enviou. O foco visível observado foi contorno azul sólido de 3 px. Na navegação do catálogo, os tópicos sem conteúdo foram ignorados pelo foco e as cinco ações habilitadas foram alcançáveis.
@@ -90,8 +90,8 @@ As questões eram em inglês e a interface identificou que foram revisadas por I
 - Matriz verificável: [ROUTE_STATE_MATRIX.md](ROUTE_STATE_MATRIX.md). Relatório: [ROUTE_INVENTORY_REPORT.md](ROUTE_INVENTORY_REPORT.md).
 - Descoberta estática de `web/src/App.tsx`: 20 templates de rota de autenticação/área do aluno, fallback 404, e 6 rotas editoriais/administrativas fora do escopo. A matriz enumera 52 combinações rota + estado, incluindo as seis linhas de exclusão editorial.
 - Status geral estrito atual: 0 PASS, 4 FAIL, 2 BLOCKED, 40 NOT TESTED, 6 N/A. Continuacao r4 confirmou #528 e executou A01, A02, A05, A06 e A08 parcialmente; consulte matriz e relatorio.
-- Reutilização das 90 capturas existentes: 53 em `screenshots/prior-r2/` e 37 em `screenshots/continuation-r3/`. Nenhuma captura nova nesta etapa: o navegador conectado não tinha uma aba local do CertForge, portanto não reexecutei nem inventei estados visuais.
-- O Narrator estava instalado, mas inativo e sem fala observável. Resposta guiada não aparece no fluxo normal observado; ambas permanecem bloqueadas/não testadas.
+- Capturas duraveis: 90 herdadas (53 prior-r2 + 37 continuation-r3) e 9 novas em continuation-r4; total 99 imagens. Todas as nove novas foram relidas do checkout e inspecionadas.
+- Narrator estava inativo e sem fala observavel; a resposta guiada nao foi alcancada no fluxo normal. Essas limitacoes permanecem BLOCKED/NOT TESTED.
 - Nenhuma issue nova foi criada. Falhas permanecem vinculadas a #527 (laboratório) e #530 (disponibilidade DevOps); conteúdo integral segue em #529.
 - Nenhuma alteração do produto, dos dados publicados, PR, merge ou deploy.
 

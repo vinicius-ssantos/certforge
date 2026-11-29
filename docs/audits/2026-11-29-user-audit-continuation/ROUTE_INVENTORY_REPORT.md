@@ -19,7 +19,7 @@ As 52 linhas foram classificadas pelo status geral estrito: **0 PASS, 4 FAIL, 2 
 
 - Catálogo DevOps: cinco tópicos sem questões e outras cinco opções de prática que falham quando o pedido padrão exige dez itens. Evidência e disponibilidade permanecem em [#530](https://github.com/vinicius-ssantos/certforge/issues/530).
 - Inicialização do laboratório: erro genérico e HTTP 500 após falha downstream 403 por ausência do token do sandbox; retry não recupera. Já rastreado em [#527](https://github.com/vinicius-ssantos/certforge/issues/527).
-- O terceiro FAIL é a linha de tentativa DevOps insuficiente, que representa outra combinação estado/rota do mesmo defeito #530, não issue nova.
+- C06 e C07 sao duas linhas que representam o mesmo defeito de disponibilidade DevOps rastreado em #530; L03 e o defeito de sandbox #527; A02 confirma o defeito de contato de recuperacao #528.
 
 Não apareceu defeito distinto reproduzível no inventário documental, portanto nenhuma issue nova foi criada. Também continuam relacionados: [#526](https://github.com/vinicius-ssantos/certforge/issues/526) (fixtures mostradas como conteúdo na release), [#528](https://github.com/vinicius-ssantos/certforge/issues/528) (contato de recuperação), [#529](https://github.com/vinicius-ssantos/certforge/issues/529) (revisão integral das 372 questões) e [#388](https://github.com/vinicius-ssantos/certforge/issues/388) (plataforma microVM para dois labs Kubernetes).
 
@@ -34,7 +34,7 @@ Consulte as capturas nos diretórios `screenshots/prior-r2/` e `screenshots/cont
 
 ## Limitações e lacunas principais
 
-1. A aba local autenticada não estava presente no navegador conectado durante esta etapa. Nenhum estado foi reexecutado; as capturas anteriores foram reutilizadas somente como evidência herdada e os demais estados foram explicitamente deixados NOT TESTED.
+1. Na rodada anterior nao havia sessao autenticada no navegador; nesta r4 a sessao permaneceu ausente, entao somente telas anonimas foram exercitadas e as rotas autenticadas continuam NOT TESTED.
 2. A resposta guiada de entrevista não aparece no fluxo normal observado anteriormente. Resultado/evidências correspondentes ficam BLOCKED, sem contorno por API.
 3. Estados vazios/erro/recuperação, loading, validação, confirmação/cancelamento e paginação não estão cobertos em várias telas.
 4. A maioria das telas ainda não tem captura móvel, sequência completa de teclado ou teste de leitor de tela.
