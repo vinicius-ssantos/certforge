@@ -24,7 +24,7 @@ The project follows Semantic Versioning. Changes land under `Unreleased` and mov
 - Improved responsive learning navigation, review continuation, accessible code and keyboard focus behavior (PR #412).
 - Audited the existing 150 fixed Java SE 21 examples and recorded six expressly human-approved pilot questions and unchanged file hashes (#417).
 - Archived OpenSpec changes and synchronized permanent behavior contracts (PRs #408, #414, #419).
-- Draft [release notes](docs/release/v0.4.0-release-notes.md) and [readiness review](docs/release/v0.4.0-readiness.md); not yet tagged or deployed.
+- [Release notes](docs/release/v0.4.0-release-notes.md) and historical [readiness review](docs/release/v0.4.0-readiness.md); [v0.4.0 was published on GitHub](https://github.com/vinicius-ssantos/certforge/releases/tag/v0.4.0) on 2026-11-19. Production deployment status is not established by that release.
 
 ## [0.3.0] - 2026-11-14
 

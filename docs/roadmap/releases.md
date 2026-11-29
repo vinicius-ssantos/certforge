@@ -10,8 +10,8 @@ This section exists because the roadmap and the issue tracker said different thi
 the project is building, and neither could be read as the plan (#200). The questions it raised were
 answered on 2026-10-23 and are recorded below.
 
-`v0.4.0` has completed its owner-approved Code Analysis pilot (#413, #415, #417) and is in
-release-candidate review, not yet tagged. `v0.5.0` through `v0.7.0` remain future hypotheses
+`v0.4.0` completed its owner-approved Code Analysis pilot (#413, #415, #417) and was published
+on GitHub on 2026-11-19. `v0.5.0` through `v0.7.0` remain future hypotheses
 whose scopes should be decided after earlier release outcomes are reviewed.
 
 Two directions carry issues and **neither will carry a release number**, decided by the owner on
