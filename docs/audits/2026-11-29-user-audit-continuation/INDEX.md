@@ -1,0 +1,85 @@
+﻿# CertForge — continuação da auditoria de usuário real
+
+**Data:** 29/11/2026 (horário local America/Sao_Paulo, UTC−03)  
+**Execução observada:** aproximadamente 16:30–16:47 BRT  
+**Ambiente:** review local `http://127.0.0.1:8082`; release local `http://127.0.0.1:8081` não foi percorrido nesta continuação. Nenhum acesso à produção pública.  
+**Navegador:** HeadlessChrome 159.0.8154.6 no Windows 10 x64.  
+**Viewports:** desktop 1440×1000; responsivo 390×844.  
+**Conta:** conta sintética de auditoria já existente; nenhuma credencial armazenada neste artefato.  
+**Issue principal:** https://github.com/vinicius-ssantos/certforge/issues/531
+
+## Resumo desta etapa
+
+- Reutilizada a sessão de entrevista `f5ad0f9a-7a26-41f2-9242-e4d609a1b540`, iniciada pela interface com os 12 tópicos selecionados e 20 itens.
+- Os 20 itens retornados pelo fluxo tinham `type=SINGLE_CHOICE`; a interface de preparação mostrou seleção de tópicos e quantidade, sem seletor de resposta guiada. Não foi possível alcançar uma resposta guiada sem contornar a jornada normal. Portanto, resposta guiada e sua apresentação nas evidências **permanecem não testadas** nesta etapa.
+- Seis questões objetivas novas foram respondidas na sessão (LSP, Java Memory Model, SRP, ISP, serviço de domínio e contract testing). Gabaritos e explicações exibidos estavam coerentes com os conceitos solicitados. Isso é somente uma amostra; não aprova a base inteira. O payload de sessão não contém campo de referência/citação. Na questão de Java Memory Model a explicação menciona JLS §17.5; as demais não exibiram fonte externa verificável. A proveniência externa dessas questões permanece não verificada.
+- No teste manual de teclado da questão de contract testing, Tab alcançou os grupos de resposta/confiança e os botões; Space selecionou a alternativa, setas mudaram confiança e Enter enviou. O foco visível observado foi contorno azul sólido de 3 px. Na navegação do catálogo, os tópicos sem conteúdo foram ignorados pelo foco e as cinco ações habilitadas foram alcançáveis.
+- Windows Narrator está instalado, mas não estava em execução. Não houve canal de captura/escuta de fala disponível nesta sessão. Foi consultada a árvore acessível do navegador (main, headings, list, alert e buttons); isso **não substitui** teste com leitor de tela. Leitor de tela permanece não testado.
+- As cinco telas móveis solicitadas foram capturadas e inspecionadas: questão/feedback de entrevista, resultado de simulado, catálogo DevOps, erro de laboratório e entrevista. Em todas, `document.documentElement.scrollWidth=390`; não foi observado transbordamento horizontal.
+- O erro do laboratório se reproduziu no review local e é duplicata de evidência para a issue existente [#527](https://github.com/vinicius-ssantos/certforge/issues/527), não um novo achado.
+
+## Achado reproduzido — #527 (laboratório)
+
+- **Rota:** `/labs`; review local; Chrome Headless 159.0.8154.6; viewport 390×844.
+- **Passos:** com a conta sintética autenticada, abrir Laboratórios e clicar “Iniciar laboratório” em “Fix a Docker multi-stage build”.
+- **Esperado:** iniciar uma sessão isolada ou apresentar orientação de recuperação segura.
+- **Observado:** aviso genérico “Algo deu errado do nosso lado. Tente de novo.” com referência `51cad68eb8c71d26b5e62535da91570b`. O botão de repetição permanece disponível.
+- **Impacto/gravidade:** P1 para esse laboratório; a tarefa de prática não inicia e o aluno não consegue se recuperar por outra ação dentro do cartão.
+- **Requisição da UI:** `POST http://127.0.0.1:8082/api/labs/docker-multistage-bloat-v1/sessions`, HTTP 500. Corpo sanitizado: `{"status":500,"title":"Unexpected error","code":"internal_error","requestId":"51cad68eb8c71d26b5e62535da91570b"}`. Não foi observado payload de corpo enviado pelo navegador.
+- **Log relacionado:** `certforge-review-app-1`, 2026-11-29 19:42:27Z (16:42:27 BRT), `ProblemAdvice: Unexpected failure (Forbidden)`; causa downstream confirmada: Vercel Sandbox respondeu HTTP 403 com `missingToken=true` e mensagem de ausência de token. O stack passa por `HttpClientErrorException$Forbidden`, `StatusHandler` e `DefaultRestClient`. Nenhum segredo foi registrado.
+- **Console:** contador de erros de console da sessão do navegador estava em 0; o erro foi observado na resposta HTTP e no log do servidor.
+- **Imagem do app:** review app `sha256:a769f333508ff5da4354022396e78c523e88f2d06fc0ced7739d52160b7485fd`; review web `sha256:58d2266c388d5b5f64447172485bb48c97c702b131d64e156546a6c538ed750a`.
+- **Correção/aceite já acompanhados em #527:** fornecer token ao app; falhar readiness ou emitir diagnóstico operacional seguro quando ausente; mensagem recuperável para aluno; validar os três laboratórios aplicáveis.
+
+## Catálogo DevOps — evidência adicional para #530
+
+- **Rota:** `/general-tracks/infrastructure-devops-foundations`, review local, 390×844.
+- A tela listou os dez tópicos; cinco sem questões indicaram “Sem questões publicadas.” e suas ações não receberam foco; as ações dos cinco tópicos disponíveis foram alcançáveis por teclado.
+- A captura não revela defeito distinto do problema de disponibilidade já documentado em #530. A renderização móvel não apresentou overflow horizontal.
+
+## Teclado e foco
+
+- **Questão de entrevista:** sessão `f5ad0f9a-7a26-41f2-9242-e4d609a1b540`, questão 6; alternativa A e confiança “Alta” selecionadas com teclado; Enter enviou; feedback “Correta” foi exibido.
+- **Ordem observada na questão:** grupo de alternativa → grupo de confiança → enviar → abandonar → corpo/skip link → navegação. Foco sólido azul de 3 px nos controles.
+- **Resultado do simulado:** links e ações do topo, seletor de idioma, balanço por tópico e ações “Praticar” receberam foco visível.
+- **Catálogo DevOps:** cinco botões ativos e link de retorno receberam foco; tópicos sem conteúdo foram ignorados pelo Tab.
+- **Laboratório:** captura do estado de erro e árvore acessível identificam o alerta e botões “Tentar de novo”/“Iniciar laboratório”. A sequência completa para ativar o botão de repetição por teclado não foi concluída; não declarar o acionamento da recuperação como verificado.
+- Não foi confirmado defeito novo de teclado nas sequências executadas.
+
+## Amostra de questões novas
+
+| Posição | ID da questão | Revisão | Conceito | Resultado observado |
+|---|---|---:|---|---|
+| 1 | `ae77f7f8-7d95-4b95-b678-295a8f400c8a` | 1 | LSP / contrato comportamental | D correta; explicação coerente |
+| 2 | `d7753f39-d612-4d3a-b26d-35ba9370265b` | 1 | Java Memory Model / publicação segura | C correta; explicação coerente e menciona JLS §17.5 |
+| 3 | `b556fba1-4fba-4420-8270-1e1d60f6843b` | 1 | SRP | B correta; explicação coerente |
+| 4 | `d8df3772-3bc6-4d18-914e-55d8c7256b51` | 1 | ISP | A correta; explicação coerente |
+| 5 | `b1de9bfa-41fe-4b4a-bc1e-96ea92bc6179` | 1 | DDD / serviço de domínio | A correta; explicação coerente |
+| 6 | `2cd73279-b0d8-404a-a991-b92facedb542` | 1 | Consumer-driven contract testing | A correta; explicação coerente |
+
+As questões eram em inglês e a interface identificou que foram revisadas por IA, não por pessoa (ADR 0022/0025). Esta amostra não foi somada aos 22 itens amostrados anteriormente como se fosse revisão integral. A issue #529 permanece aberta e a revisão de toda a base continua pendente.
+
+## Limites e riscos restantes
+
+- Caminho guiado não alcançado porque a interface não oferece seletor e a sessão observada trouxe 20 itens objetivos.
+- Leitor de tela não testado com fala real; árvore acessível do navegador foi apenas inspeção auxiliar.
+- Retry do laboratório: foco por teclado confirmado e ativação por Enter confirmada; o servidor continua devolvendo erro.
+- Nenhum deploy, integração, alteração de código ou alteração de conteúdo publicado foi realizado.
+- Release local e produção pública não foram percorridos nesta continuação.
+- Total de 372 questões e amostra anterior de 22 continuam sem aprovação global; ver #529.
+
+## Capturas e integridade
+
+- `screenshots/prior-r2/`: cópia durável das 53 capturas anteriores que estavam em pasta temporária.
+- `screenshots/continuation-r3/`: capturas desta continuação.
+- `SHA256SUMS.csv`: caminho relativo, tamanho, horário local de modificação e SHA-256 para cada imagem.
+- As 37 imagens da continuação foram abertas e inspecionadas. As 53 capturas da rodada anterior foram inventariadas, comparadas com a cobertura registrada e preservadas sem reexecutar os fluxos. As telas de questão incluem enunciado, alternativas, controles ou feedback conforme o estado capturado.
+
+
+## Complemento — checagem final de teclado e evidência
+
+- Às 16:47 BRT, a sequência por teclado alcançou “Tentar de novo” com Shift+Tab a partir da ação principal; Enter acionou o retry. O controle foi acionável e reproduziu a mesma mensagem genérica.
+- Segunda resposta do retry: `POST /api/labs/docker-multistage-bloat-v1/sessions`, HTTP 500, `requestId=dfb5703eab370386e2424aa82ede119a`, corpo sanitizado `{"status":500,"title":"Unexpected error","code":"internal_error","requestId":"dfb5703eab370386e2424aa82ede119a"}`. É a mesma falha de #527, sem novo defeito.
+- A observação anterior sobre o retry não estar acionado fica substituída por este resultado: foco visível confirmado e ativação por Enter confirmada; recuperação bem-sucedida continua bloqueada pelo erro de servidor.
+- O leitor de tela continua sem avaliação falada: Narrator está instalado, mas não em execução; nenhum leitor ativo/canal de áudio foi disponibilizado para esta auditoria.
+- O manifesto contém todas as imagens das duas pastas, com SHA-256 individual. O número final de capturas é indicado no próprio manifesto e no comentário da issue #531.
