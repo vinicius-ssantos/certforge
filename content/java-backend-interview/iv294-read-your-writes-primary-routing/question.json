@@ -14,24 +14,28 @@
     },
     {
       "key": "B",
-      "text": "It guarantees full strong consistency across the entire system for every user's every read, because routing any read to the primary at all forces all replicas to synchronously catch up before any other read is permitted to proceed.",
+      "text": "Route follow-up reads to any replica after a fixed short delay, assuming replication always finishes before the delay expires.",
       "correct": false,
-      "explanation": "Routing one user's reads to the primary for a short window doesn't force replicas to synchronously catch up for everyone else's reads — other users' reads continue hitting replicas on their normal (lagging) schedule, unaffected."
+      "explanation": "A fixed delay cannot guarantee read-your-writes when replication lag may exceed that delay."
     },
     {
       "key": "C",
-      "text": "It guarantees that the replica the user would have read from is immediately and permanently promoted to become the new primary, so future writes from any user are now also handled by what was previously just a plain read replica.",
+      "text": "Route the first follow-up read to the primary, then send all later reads to any replica without checking its applied position.",
       "correct": false,
-      "explanation": "Routing a user's read to the primary is just a read-routing decision for that request; it doesn't trigger a replica promotion or change which node is the primary for anyone's future writes."
+      "explanation": "A later read can still reach a replica that has not applied the user's write, even if an earlier read went to the primary."
     },
     {
       "key": "A",
-      "text": "It guarantees that the user's own write itself gets replicated much faster than normal, because detecting that a read-your-writes window is currently active causes the primary to push its replication stream to replicas at a much higher priority than usual.",
+      "text": "Route each follow-up read to whichever replica has the lowest observed latency, without checking whether it has applied the user's write.",
       "correct": false,
-      "explanation": "This routing change does not accelerate replication; it avoids serving a replica version that precedes the user's own write."
+      "explanation": "Low request latency does not prove that a replica has applied a particular write."
     }
   ],
   "references": [
+    {
+      "title": "PostgreSQL documentation — recovery information functions and replay position",
+      "url": "https://www.postgresql.org/docs/18/functions-admin.html"
+    },
     {
       "title": "Werner Vogels — \"Eventually Consistent\" (defines read-your-writes consistency: \"process A, after it has updated a data item, always accesses the updated value and will never see an older value\" — narrower than strong consistency, which covers every process's reads)",
       "url": "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"

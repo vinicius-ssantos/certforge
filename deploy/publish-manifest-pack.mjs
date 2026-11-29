@@ -24,6 +24,7 @@
 //        BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD are the author's and the publisher's.
 import { Session, signInAdmin } from "./lib/session.mjs";
 import { readManifestPack, readReviewRecordV2, reviewStatusOfV2 } from "../content/manifest-pack.mjs";
+import { toEditorialRequest } from "../content/editorial-pack.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -131,7 +132,7 @@ try {
 }
 
 // Prompts already in the bank, in any state, so a second run tops up instead of duplicating.
-const existing = new Set();
+const existing = new Map();
 for (let page = 0; ; page += 1) {
   const listed = await admin.call("GET", `/api/admin/questions?size=100&page=${page}`);
   if (!listed.ok) {
@@ -139,7 +140,10 @@ for (let page = 0; ; page += 1) {
   }
   const { items } = JSON.parse(await body(listed));
   if (items.length === 0) break;
-  for (const question of items) existing.add(question.prompt);
+  for (const question of items) {
+    const key = `${question.topicId}:${question.prompt}`;
+    existing.set(key, [...(existing.get(key) ?? []), question]);
+  }
 }
 
 // ---- the workflow ------------------------------------------------------------------------------
@@ -147,16 +151,28 @@ for (let page = 0; ; page += 1) {
 let published = 0;
 let skipped = 0;
 for (const { question, status } of approved) {
-  if (existing.has(question.prompt)) {
-    console.log(`skip      ${question.name} (already in the bank)`);
+  const matches = existing.get(`${question.topicId}:${question.prompt}`) ?? [];
+  if (matches.length > 0) {
+    if (matches.length !== 1 || matches[0].latestStatus !== "PUBLISHED") {
+      refuse(`Cannot safely skip ${question.name}: found ${matches.length} matching question(s), not exactly one published revision.`);
+    }
+    const response = await admin.call("GET", `/api/admin/questions/${matches[0].id}`);
+    if (!response.ok) refuse(`Reading ${question.name} failed with ${response.status}: ${await body(response)}`);
+    const detail = JSON.parse(await body(response));
+    const current = detail.revisions.find((revision) => revision.id === matches[0].latestRevisionId);
+    const expected = toEditorialRequest(question);
+    if (!current || Object.keys(expected).some((key) => JSON.stringify(current[key] ?? null) !== JSON.stringify(expected[key] ?? null))) {
+      refuse(`Cannot safely skip ${question.name}: the published revision differs from the reviewed source.`);
+    }
+    console.log(`skip      ${question.name} (published revision matches)`);
     skipped += 1;
     continue;
   }
 
-  const { name, type, topicId, difficulty, difficultyRationale, prompt, explanation, options, references, objectiveKeys } = question;
+  const { name } = question;
   // Only the fields `RevisionRequest` (QuestionAdminController) actually declares. `evidence` is
   // this content scheme's own bookkeeping (content/pack-manifest.mjs), not part of that contract.
-  const revision = { type, topicId, difficulty, difficultyRationale, prompt, explanation, options, references, objectiveKeys };
+  const revision = toEditorialRequest(question);
   const created = await admin.call("POST", "/api/admin/questions", { body: revision });
   if (created.status !== 201) {
     refuse(`Writing ${name} failed with ${created.status}: ${await body(created)}`);
@@ -165,11 +181,14 @@ for (const { question, status } of approved) {
 
   const comment =
     `Approved by the AI reviewer on ${status.reviewedOn}, recorded in ${pack}/review.json against ` +
-    `${status.recordedDigest} (ADR 0022-0026). Final: no confirmation step follows this.`;
+    `${status.recordedDigest} (ADR 0022-0026). Source checklist: ${(status.checklist ?? []).join(", ") || "none"}. ` +
+    "Final: no confirmation step follows this.";
   // The AI-reviewer fast lane (ADR 0022) approves and publishes in the same call.
   for (const [who, step, payload] of [
     [admin, "submit", undefined],
-    [aiReviewer, "ai-approve", { comment, checklist: status.checklist ?? [] }],
+    // Source-pack checklist labels are not the API's checklist codes. Preserve the original
+    // attestations in the comment instead of inventing equivalent API attestations.
+    [aiReviewer, "ai-approve", { comment, checklist: [] }],
   ]) {
     const response = await who.call("POST", `/api/admin/question-revisions/${revisionId}/${step}`, { body: payload });
     if (!response.ok) {

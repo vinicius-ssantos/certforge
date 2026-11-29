@@ -2141,9 +2141,9 @@
     },
     "iv293-exactly-once-requires-idempotent-processing-or-transactional-outbox": {
       "verdict": "APPROVED",
-      "digest": "sha256:731595c7efd788a9087a7d36b90c0430e630c68b53d709aee6946b4574ab003b",
+      "digest": "sha256:66123890a6fddaaac227caec31c7d576c734c9b5d580eca2418f329e5d01fa93",
       "reviewer": "ai-reviewer",
-      "reviewedOn": "2026-11-28",
+      "reviewedOn": "2026-11-29",
       "checklist": [
         "correct-option-verified",
         "distractors-plausible",
@@ -2381,9 +2381,9 @@
     },
     "iv294-read-your-writes-primary-routing": {
       "verdict": "APPROVED",
-      "digest": "sha256:ac2570d2f672896ba586af4106e56e660c75a876dee1008a3371d7f9c9b266d8",
+      "digest": "sha256:5dd7d88f081966284b82f371f545d2d712e274f82801e5d7a6f79a5c4f0f3f0d",
       "reviewer": "ai-reviewer",
-      "reviewedOn": "2026-11-27",
+      "reviewedOn": "2026-11-29",
       "checklist": [
         "correct-option-verified",
         "distractors-plausible",
