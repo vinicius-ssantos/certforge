@@ -1,4 +1,4 @@
-﻿# CertForge — continuação da auditoria de usuário real
+# CertForge — continuação da auditoria de usuário real
 
 **Data:** 29/11/2026 (horário local America/Sao_Paulo, UTC−03)  
 **Execução observada:** aproximadamente 16:30–16:47 BRT  
@@ -89,8 +89,18 @@ As questões eram em inglês e a interface identificou que foram revisadas por I
 
 - Matriz verificável: [ROUTE_STATE_MATRIX.md](ROUTE_STATE_MATRIX.md). Relatório: [ROUTE_INVENTORY_REPORT.md](ROUTE_INVENTORY_REPORT.md).
 - Descoberta estática de `web/src/App.tsx`: 20 templates de rota de autenticação/área do aluno, fallback 404, e 6 rotas editoriais/administrativas fora do escopo. A matriz enumera 52 combinações rota + estado, incluindo as seis linhas de exclusão editorial.
-- Status geral estrito atual: 0 PASS, 3 FAIL, 2 BLOCKED, 41 NOT TESTED, 6 N/A. PASS individual por modalidade/resultado funcional não implica PASS geral, pois muitas linhas ainda carecem de viewport móvel, teclado ou leitor de tela.
+- Status geral estrito atual: 0 PASS, 4 FAIL, 2 BLOCKED, 40 NOT TESTED, 6 N/A. Continuacao r4 confirmou #528 e executou A01, A02, A05, A06 e A08 parcialmente; consulte matriz e relatorio.
 - Reutilização das 90 capturas existentes: 53 em `screenshots/prior-r2/` e 37 em `screenshots/continuation-r3/`. Nenhuma captura nova nesta etapa: o navegador conectado não tinha uma aba local do CertForge, portanto não reexecutei nem inventei estados visuais.
 - O Narrator estava instalado, mas inativo e sem fala observável. Resposta guiada não aparece no fluxo normal observado; ambas permanecem bloqueadas/não testadas.
 - Nenhuma issue nova foi criada. Falhas permanecem vinculadas a #527 (laboratório) e #530 (disponibilidade DevOps); conteúdo integral segue em #529.
 - Nenhuma alteração do produto, dos dados publicados, PR, merge ou deploy.
+
+## Continuacao r4 - 29/11/2026
+
+- Capturas novas: screenshots/continuation-r4/01-login-desktop.png ate 09-register-button-focus-desktop.png (9 PNGs). Arquivos salvos e inspecionados individualmente apos leitura do checkout.
+- Estados exercitados: login anonimo desktop; recuperacao desktop e mobile; cadastro inicial desktop e mobile; validacao vazia mobile; rota protegida /progress redirecionada para login em mobile; foco de skip link e botao de cadastro.
+- Ambiente: review local 127.0.0.1:8082, Brave conectado; viewport 1440x1000 e 390x844. Versao/user-agent e digest da imagem nao expostos. Hora aproximada 17:31 BRT.
+- Sessao: navegador sem autenticacao; nenhuma credencial inserida; conta nao criada. Narrator estava inativo e sem fala observavel.
+- Resultado: confirmacao do achado #528. Nenhum defeito distinto, portanto nenhuma issue nova.
+- Totais estritos: 52 linhas; 0 PASS, 4 FAIL, 2 BLOCKED, 40 NOT TESTED, 6 N/A. Auditoria continua incompleta.
+- Manifesto SHA-256 atualizado para as 99 imagens e tres documentos do inventario.

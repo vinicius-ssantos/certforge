@@ -13,7 +13,7 @@ A matriz contém **52 combinações rota + estado**:
 - **1 fallback** para rota inexistente;
 - **6 rotas editoriais/administrativas** explicitamente separadas e fora da jornada do aluno.
 
-As 52 linhas foram classificadas pelo status geral estrito: **0 PASS, 3 FAIL, 2 BLOCKED, 41 NOT TESTED e 6 N/A**. Status geral PASS exige uma evidência exercitada para o estado e as modalidades aplicáveis; capturas herdadas podem confirmar o resultado funcional/desktops sem converter uma linha inteira em PASS quando móvel, teclado ou leitor de tela continuam sem cobertura. Cada coluna de modalidade mostra seu próprio resultado. Portanto, **este inventário não conclui cobertura completa**.
+As 52 linhas foram classificadas pelo status geral estrito: **0 PASS, 4 FAIL, 2 BLOCKED, 40 NOT TESTED e 6 N/A**. Status geral PASS exige uma evidência exercitada para o estado e as modalidades aplicáveis; capturas herdadas podem confirmar o resultado funcional/desktops sem converter uma linha inteira em PASS quando móvel, teclado ou leitor de tela continuam sem cobertura. Cada coluna de modalidade mostra seu próprio resultado. Portanto, **este inventário não conclui cobertura completa**.
 
 ### Falhas confirmadas já rastreadas
 
@@ -44,3 +44,11 @@ Consulte as capturas nos diretórios `screenshots/prior-r2/` e `screenshots/cont
 ## Mudanças desta etapa
 
 Somente arquivos de documentação de auditoria foram adicionados/atualizados no branch de auditoria. Não houve alteração do produto, dados publicados, PR, merge ou deploy.
+
+## Continuacao r4 - 29/11/2026
+
+Testados via interface do review local, sem autenticacao: login inicial em desktop, recuperacao expandida em desktop e mobile 390x844, cadastro inicial em desktop e mobile, validacao de cadastro vazio em mobile e acesso anonimo a /progress com redirecionamento a /login em mobile. Foram salvas e inspecionadas nove capturas em screenshots/continuation-r4/.
+
+A confirmacao visual e por teclado da mensagem de recuperacao pertence ao defeito ja rastreado em [#528](https://github.com/vinicius-ssantos/certforge/issues/528). Nenhuma issue nova foi criada. Validacao vazia de cadastro e redirecionamento de rota protegida corresponderam ao comportamento esperado.
+
+A sessao local autorizada nao estava presente no navegador conectado. Nao foram inseridas credenciais, nao foi criada conta e fluxos autenticados nao foram reexecutados. O leitor de tela permanece BLOCKED: Narrator inativo, sem fala observavel. Versao do navegador, user-agent e digest da imagem do app nao estavam expostos. Nenhuma questao foi apresentada nesta rodada. Inventario permanece incompleto: 0 PASS geral, 4 FAIL, 2 BLOCKED, 40 NOT TESTED e 6 N/A. Nada foi alterado no produto, dados publicados, PRs ou deploy.
