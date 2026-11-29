@@ -83,3 +83,14 @@ As questões eram em inglês e a interface identificou que foram revisadas por I
 - A observação anterior sobre o retry não estar acionado fica substituída por este resultado: foco visível confirmado e ativação por Enter confirmada; recuperação bem-sucedida continua bloqueada pelo erro de servidor.
 - O leitor de tela continua sem avaliação falada: Narrator está instalado, mas não em execução; nenhum leitor ativo/canal de áudio foi disponibilizado para esta auditoria.
 - O manifesto contém todas as imagens das duas pastas, com SHA-256 individual. O número final de capturas é indicado no próprio manifesto e no comentário da issue #531.
+
+
+## Inventário de rotas e estados — 29/11/2026
+
+- Matriz verificável: [ROUTE_STATE_MATRIX.md](ROUTE_STATE_MATRIX.md). Relatório: [ROUTE_INVENTORY_REPORT.md](ROUTE_INVENTORY_REPORT.md).
+- Descoberta estática de `web/src/App.tsx`: 20 templates de rota de autenticação/área do aluno, fallback 404, e 6 rotas editoriais/administrativas fora do escopo. A matriz enumera 52 combinações rota + estado, incluindo as seis linhas de exclusão editorial.
+- Status geral estrito atual: 0 PASS, 3 FAIL, 2 BLOCKED, 41 NOT TESTED, 6 N/A. PASS individual por modalidade/resultado funcional não implica PASS geral, pois muitas linhas ainda carecem de viewport móvel, teclado ou leitor de tela.
+- Reutilização das 90 capturas existentes: 53 em `screenshots/prior-r2/` e 37 em `screenshots/continuation-r3/`. Nenhuma captura nova nesta etapa: o navegador conectado não tinha uma aba local do CertForge, portanto não reexecutei nem inventei estados visuais.
+- O Narrator estava instalado, mas inativo e sem fala observável. Resposta guiada não aparece no fluxo normal observado; ambas permanecem bloqueadas/não testadas.
+- Nenhuma issue nova foi criada. Falhas permanecem vinculadas a #527 (laboratório) e #530 (disponibilidade DevOps); conteúdo integral segue em #529.
+- Nenhuma alteração do produto, dos dados publicados, PR, merge ou deploy.

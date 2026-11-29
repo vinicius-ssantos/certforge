@@ -1,4 +1,4 @@
-﻿"path","size_bytes","last_write_time_local","sha256"
+"path","size_bytes","last_write_time_local","sha256"
 "screenshots/continuation-r3/01-interview-prep.png","113156","2026-11-29 16:25:24 -03:00","e21fcfd218d7a0c0963aa11e9eba37bfbb249f38ca1e7726d5998faf9bdb61f2"
 "screenshots/continuation-r3/02-interview-system-design-selected.png","116899","2026-11-29 16:25:43 -03:00","cd1418508705a2d0b3f52b5c49a5631049dbfb35cfa098abc9e64103437a8399"
 "screenshots/continuation-r3/03-system-design-question.png","175680","2026-11-29 16:27:29 -03:00","1bd8d57830cf78a8f528fae443565bdd12062b6ce1d311b6c590d4a4c1b09b75"
@@ -89,3 +89,6 @@
 "screenshots/prior-r2/60-mock-result.png","357434","2026-11-29 16:05:48 -03:00","accc38a843b28ae62f6b78e236dd25b9710e499d4b0e73192e61b45d01a60765"
 "screenshots/prior-r2/61-practice-session-detail.png","298367","2026-11-29 16:05:59 -03:00","ffc4dab4e249cbdbd95417d965bef176fc3b0afbda3a11cdb5120b6be18e73d1"
 "screenshots/prior-r2/62-session-answer-revealed.png","98620","2026-11-29 16:07:05 -03:00","1254a6adbb437290687f893908e5878e942a7966179d9bd829012eda892e3331"
+"INDEX.md","11339","2026-11-29 17:15:19 -03:00","50fc80854da38954d80474637d3cd252675352888f88d964a1a706ec442a3b09"
+"ROUTE_STATE_MATRIX.md","23138","2026-11-29 17:16:35 -03:00","760dcc680d0e85b6c1eb16fff67131489a754bf8cb97fb84e4e11edc1bf11ab9"
+"ROUTE_INVENTORY_REPORT.md","4636","2026-11-29 17:14:44 -03:00","9dcafa232f9db1bffdad8d0a1f93a534b16d0a4e106379c7b13143dad7fc26eb"
