@@ -16,7 +16,7 @@
       "key": "B",
       "text": "The reviewer is objecting that `enable.idempotence=true` by itself does nothing without also setting `acks=all`, so the producer is still at risk of silently dropping records on a leader failure regardless of any transactional configuration.",
       "correct": false,
-      "explanation": "Kafka's idempotent producer actually requires `acks=all` as a precondition and enforces it (overriding a lower setting), so this isn't the gap in the developer's claim — the real gap is about effects outside Kafka's own transactional boundary, not about `acks`."
+      "explanation": "Idempotence requires `acks=all`. When idempotence is explicitly enabled, a conflicting `acks` setting causes a configuration error rather than being silently overridden. The gap in the claim is the scope of effects outside Kafka's transaction boundary."
     },
     {
       "key": "C",
@@ -26,12 +26,20 @@
     },
     {
       "key": "D",
-      "text": "The reviewer means that idempotent producers only protect against network-level retries of the exact same request, but a completely separate retry triggered manually by an operator would still produce a duplicate record regardless of any producer configuration.",
+      "text": "The reviewer means that enabling producer idempotence automatically deduplicates every application-level resend, including a fresh send of the same business event after a failed operation.",
       "correct": false,
-      "explanation": "Kafka's idempotent producer de-duplicates based on a sequence number per producer session tied to the broker, which also covers a fresh retry attempt sent by the same producer instance, not only an automatic low-level network retry; this isn't the specific gap the reviewer is raising about effects outside Kafka."
+      "explanation": "Producer idempotence handles the producer's own retries within its session; a fresh application-level resend is not automatically deduplicated. It also cannot make arbitrary external side effects exactly once."
     }
   ],
   "references": [
+    {
+      "title": "Apache Kafka — Producer configuration: idempotence and acknowledgments",
+      "url": "https://kafka.apache.org/41/configuration/producer-configs/"
+    },
+    {
+      "title": "Apache Kafka — KafkaProducer: idempotence and application-level resends",
+      "url": "https://kafka.apache.org/32/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html"
+    },
     {
       "title": "Confluent Documentation — Kafka Delivery Semantics (exactly-once's external-system caveat: systems claiming it \"may not account for cases where a consumer or producer outside of the system has failed\")",
       "url": "https://docs.confluent.io/kafka/design/delivery-semantics.html"
