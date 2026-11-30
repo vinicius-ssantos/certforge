@@ -189,7 +189,7 @@ test.describe("the mock exam journey", () => {
     // without revealing which option was right — the boundary stays in place after navigating back.
     await goToMockQuestion(page, answeredPositions[0]!);
     await expect(
-      page.getByText("Answer submitted. Feedback stays hidden until the mock is finished."),
+      page.getByText("Answer saved. Feedback stays hidden until the mock is finished."),
     ).toBeVisible();
     const revisitedHtml = await page.content();
     expect(revisitedHtml).not.toContain("Expected by the test.");

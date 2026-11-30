@@ -94,6 +94,8 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
   const [drafts, setDrafts] = useState(() => loadDrafts(sessionId));
   const [filter, setFilter] = useState("all");
   const [mapOpen, setMapOpen] = useState(false);
+  const mapToggle = useRef<HTMLButtonElement>(null);
+  const [savedPosition, setSavedPosition] = useState<number | null>(null);
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const canFocusQuestion = useRef(false);
 
@@ -103,6 +105,7 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
       questionHeading.current?.focus();
       return;
     }
+    setSavedPosition(null);
     canFocusQuestion.current = true;
     setPosition(next);
   }
@@ -188,6 +191,7 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
         ?? updated.questions.find((q) => !q.answered);
       if (next) goToQuestion(next.position);
       else questionHeading.current?.focus();
+      setSavedPosition(variables.at);
     },
     onError: (error) => {
       if (error instanceof ApiError && CHANGED.has(error.code)) {
@@ -260,8 +264,27 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
       <>
         {finish.isError ? <ErrorState error={finish.error} /> : null}
 
-        <button type="button" className="secondary mock-map-toggle" aria-expanded={mapOpen} aria-controls="mock-map" onClick={() => setMapOpen((open) => !open)}>{t.ux.map} · {t.mock.questionHeading(current.position + 1, ordered.length)}</button>
-        <div className="mock-layout">
+        <div className="mock-toolbar">
+          <strong>{t.mock.questionHeading(current.position + 1, ordered.length)}</strong>
+          {remaining ? (
+            <div className="mock-timer" role="timer" aria-label={t.mock.timeRemainingLabel(remaining)}>
+              <span className="muted">{t.mock.timeRemaining}</span>
+              <strong>{remaining}</strong>
+            </div>
+          ) : null}
+          <button ref={mapToggle} type="button" className="secondary mock-map-toggle"
+            aria-expanded={mapOpen} aria-controls="mock-map" onClick={() => setMapOpen(!mapOpen)}>
+            {t.ux.map}
+          </button>
+        </div>
+        <div className="mock-layout" onKeyDown={(event) => {
+          if (event.key === "Escape" && mapOpen && mapToggle.current?.getClientRects().length
+            && event.target instanceof HTMLElement && event.target.closest("#mock-map")) {
+            event.preventDefault();
+            setMapOpen(false);
+            mapToggle.current.focus();
+          }
+        }}>
           <aside id="mock-map" className={mapOpen ? "map-open" : "map-closed"} aria-label={t.mock.navigationLabel}>
             <h2>{t.mock.questions}</h2>
             <label className="mock-nav-filter">
@@ -312,9 +335,13 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
                 {t.mock.legendCurrent}
               </span>
             </div>
+            <button type="button" className="secondary mock-map-toggle" onClick={() => {
+              setMapOpen(false);
+              mapToggle.current?.focus();
+            }}>{t.mock.closeMap}</button>
           </aside>
 
-          <section className="mock-question" aria-labelledby="mock-question-heading">
+          <section className="mock-question mock-question-reading" aria-labelledby="mock-question-heading">
             <h2 id="mock-question-heading" tabIndex={-1} ref={questionHeading}>{t.mock.questionHeading(current.position + 1, ordered.length)}</h2>
             <button
               type="button"
@@ -327,6 +354,10 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
             >
               {flagged ? t.mock.removeFlag : t.mock.addFlag}
             </button>
+            <div className="mock-save-announcement" role="status">
+              {savedPosition !== null && savedPosition !== current.position
+                ? t.mock.savedQuestion(savedPosition + 1) : null}
+            </div>
             <MockQuestion
               key={current.position}
               question={current.question}
@@ -388,12 +419,6 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
             </p>
           ) : null}
         </div>
-        {live && remaining ? (
-          <div className="mock-timer" role="timer" aria-label={t.mock.timeRemainingLabel(remaining)}>
-            <span className="muted">{t.mock.timeRemaining}</span>
-            <strong>{remaining}</strong>
-          </div>
-        ) : null}
       </div>
       {body}
     </>
@@ -467,7 +492,10 @@ function MockQuestion({
               </div>
             ))}
           </fieldset>
-          {selected.length > 0 && !submitting ? <p className="hint">{t.mock.unsavedDraft}</p> : null}
+          <p className="mock-save-state" role="status">
+            {submitting ? t.mock.saving : failure ? t.mock.saveFailed
+              : selected.length > 0 ? t.mock.unsavedDraft : null}
+          </p>
           <button type="submit" disabled={submitting}>{submitting ? t.mock.saving : t.mock.saveAnswer}</button>
         </form>
       )}
