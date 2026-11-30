@@ -107,8 +107,12 @@ As questões eram em inglês e a interface identificou que foram revisadas por I
 ## Continuacao r5 — 29/11/2026
 
 - Cadastro sintético executado pelo formulário /register na instalação review local; o redirecionamento para / e o botão “Sair” confirmaram sessão autenticada. Credencial registrada apenas no .env local ignorado pelo Git; segredo não aparece no artefato.
-- Capturas novas inspecionadas: 08-home-mobile-authenticated.png (390×844), 09-home-desktop-authenticated.png (1440×1000), 10-home-mobile-loading-after-skip.png (390×844) e 11-home-keyboard-focus-wide.png (2560×917, auxiliar). Ambas mostram o dashboard autenticado; sem overflow horizontal (scrollWidth 375/1425).
+- Capturas novas inspecionadas: 08–11 documentam cadastro/dashboard/carregamento/foco; 12–20 documentam trilha Java, loading de prática, duas questões e seus feedbacks. Ambas mostram o dashboard autenticado; sem overflow horizontal (scrollWidth 375/1425).
 - A primeira tentativa Playwright de Tab expirou; pela interação de teclado, Tab percorreu skip, marca, seis links de navegação, Sair e idioma, com foco visível de 3 px; Shift+Tab voltou a Sair. Enter no skip link focou main e atualizou #main. Leitor de tela BLOCKED (Narrator inativo; fala não observável).
 - A07 atualizado: resultado funcional/cadastro, visual desktop/mobile e teclado parcial da navegação PASS; status geral NOT TESTED porque leitor de tela segue BLOCKED. Totais da matriz continuam 52 linhas: 0 PASS geral, 4 FAIL, 2 BLOCKED, 40 NOT TESTED e 6 N/A.
 - Digest review app: SHA-256 a769f333508ff5da4354022396e78c523e88f2d06fc0ced7739d52160b7485fd; web: SHA-256 58d2266c388d5b5f64447172485bb48c97c702b131d64e156546a6c538ed750a. Nenhuma questão foi exibida nesta continuação; #529 continua cobrindo a revisão integral.
-- Contagem: 103 capturas (90 anteriores + 9 r4 + 4 r5). Nenhuma alteração no produto, dados publicados, PR, merge ou deploy.
+- Contagem: 112 capturas (90 anteriores + 9 r4 + 13 r5). Nenhuma alteração no produto, dados publicados, PR, merge ou deploy.
+
+- Trilha e prática móvel: C04, S01, S02 e S03 atualizados com capturas 12–20. Sessão 39231699-ff5b-4c27-b6ae-a5e98d4239f3; Q1 "ab".repeat(3) → B/ababab, referência Java SE 21 String.repeat(int); Q2 Integer boxing → B, referências JLS §§5.1.7/15.21.3 e Integer API. Ambas coerentes nesta amostra.
+- Teclado Q2: Shift+Tab/Space na alternativa, Tab para confiança e envio, Enter; foco visível 3 px. Após feedback, referências e ações seguintes alcançáveis. Leitor de tela segue BLOCKED; feedback incorreto não foi testado.
+- Evidência r5 agora tem 13 PNGs, total geral 112; nenhuma issue nova. A amostra de conteúdo foi reportada também a #529; revisão das 372 questões continua pendente.
