@@ -1,16 +1,16 @@
 # CertForge — continuação da auditoria de usuário real
 
 **Data:** 29/11/2026 (horário local America/Sao_Paulo, UTC−03)  
-**Execução observada:** aproximadamente 16:30–16:47 BRT  
+**Execução observada:** aproximadamente 16:30–22:38 BRT (etapas r4–r6)
 **Ambiente:** review local `http://127.0.0.1:8082`; release local `http://127.0.0.1:8081` não foi percorrido nesta continuação. Nenhum acesso à produção pública.  
-**Navegador:** HeadlessChrome 159.0.8154.6 no Windows 10 x64.  
+**Navegador:** Brave conectado via extensão na r6; versão não exposta. Etapas anteriores registraram HeadlessChrome 159.0.8154.6.
 **Viewports:** desktop 1440×1000; responsivo 390×844.  
 **Conta:** conta sintética de auditoria já existente; nenhuma credencial armazenada neste artefato.  
 **Issue principal:** https://github.com/vinicius-ssantos/certforge/issues/531
 
 ## Resumo desta etapa
 
-- Capturas duraveis: 90 herdadas (53 prior-r2 + 37 continuation-r3) e 9 novas em continuation-r4; total 99 imagens. Todas as nove novas foram relidas do checkout e inspecionadas.
+- Capturas duraveis: 126 capturas duráveis: 53 prior-r2, 37 continuation-r3, 9 continuation-r4, 13 continuation-r5 e 14 continuation-r6. A galeria navegável está em [VISUAL_GALLERY.html](VISUAL_GALLERY.html). Todas as nove novas foram relidas do checkout e inspecionadas.
 - Os 20 itens retornados pelo fluxo tinham `type=SINGLE_CHOICE`; a interface de preparação mostrou seleção de tópicos e quantidade, sem seletor de resposta guiada. Não foi possível alcançar uma resposta guiada sem contornar a jornada normal. Portanto, resposta guiada e sua apresentação nas evidências **permanecem não testadas** nesta etapa.
 - Seis questões objetivas novas foram respondidas na sessão (LSP, Java Memory Model, SRP, ISP, serviço de domínio e contract testing). Gabaritos e explicações exibidos estavam coerentes com os conceitos solicitados. Isso é somente uma amostra; não aprova a base inteira. O payload de sessão não contém campo de referência/citação. Na questão de Java Memory Model a explicação menciona JLS §17.5; as demais não exibiram fonte externa verificável. A proveniência externa dessas questões permanece não verificada.
 - No teste manual de teclado da questão de contract testing, Tab alcançou os grupos de resposta/confiança e os botões; Space selecionou a alternativa, setas mudaram confiança e Enter enviou. O foco visível observado foi contorno azul sólido de 3 px. Na navegação do catálogo, os tópicos sem conteúdo foram ignorados pelo foco e as cinco ações habilitadas foram alcançáveis.
@@ -90,7 +90,7 @@ As questões eram em inglês e a interface identificou que foram revisadas por I
 - Matriz verificável: [ROUTE_STATE_MATRIX.md](ROUTE_STATE_MATRIX.md). Relatório: [ROUTE_INVENTORY_REPORT.md](ROUTE_INVENTORY_REPORT.md).
 - Descoberta estática de `web/src/App.tsx`: 20 templates de rota de autenticação/área do aluno, fallback 404, e 6 rotas editoriais/administrativas fora do escopo. A matriz enumera 52 combinações rota + estado, incluindo as seis linhas de exclusão editorial.
 - Status geral estrito atual: 0 PASS, 4 FAIL, 2 BLOCKED, 40 NOT TESTED, 6 N/A. Continuacao r4 confirmou #528 e executou A01, A02, A05, A06 e A08 parcialmente; consulte matriz e relatorio.
-- Capturas duraveis: 90 herdadas (53 prior-r2 + 37 continuation-r3) e 9 novas em continuation-r4; total 99 imagens. Todas as nove novas foram relidas do checkout e inspecionadas.
+- Capturas duraveis: 126 capturas duráveis: 53 prior-r2, 37 continuation-r3, 9 continuation-r4, 13 continuation-r5 e 14 continuation-r6. A galeria navegável está em [VISUAL_GALLERY.html](VISUAL_GALLERY.html). Todas as nove novas foram relidas do checkout e inspecionadas.
 - Narrator estava inativo e sem fala observavel; a resposta guiada nao foi alcancada no fluxo normal. Essas limitacoes permanecem BLOCKED/NOT TESTED.
 - Nenhuma issue nova foi criada. Falhas permanecem vinculadas a #527 (laboratório) e #530 (disponibilidade DevOps); conteúdo integral segue em #529.
 - Nenhuma alteração do produto, dos dados publicados, PR, merge ou deploy.
@@ -116,3 +116,29 @@ As questões eram em inglês e a interface identificou que foram revisadas por I
 - Trilha e prática móvel: C04, S01, S02 e S03 atualizados com capturas 12–20. Sessão 39231699-ff5b-4c27-b6ae-a5e98d4239f3; Q1 "ab".repeat(3) → B/ababab, referência Java SE 21 String.repeat(int); Q2 Integer boxing → B, referências JLS §§5.1.7/15.21.3 e Integer API. Ambas coerentes nesta amostra.
 - Teclado Q2: Shift+Tab/Space na alternativa, Tab para confiança e envio, Enter; foco visível 3 px. Após feedback, referências e ações seguintes alcançáveis. Leitor de tela segue BLOCKED; feedback incorreto não foi testado.
 - Evidência r5 agora tem 13 PNGs, total geral 112; nenhuma issue nova. A amostra de conteúdo foi reportada também a #529; revisão das 372 questões continua pendente.
+
+
+## Continuação r6 — galeria e simulado móvel
+
+Execução: 29/11/2026, aproximadamente 22:08–22:38 BRT. Ambiente: review local http://127.0.0.1:8082; nenhum acesso à produção. Navegador Brave conectado, versão não exposta; viewport 390×844. Sessão do simulado: 1d670698-783e-41e9-806d-9ccdf8c0f02b; UI não revelou IDs de questão nem request ID.
+Capturas novas: 14 arquivos em screenshots/continuation-r6/; todas foram relidas e inspecionadas. O histórico salvo foi convertido para PNG e inspecionado.
+Galeria: [VISUAL_GALLERY.html](VISUAL_GALLERY.html), com miniaturas clicáveis para imagens originais, agrupamento por seção/rota/estado e badges de status/proveniência.
+
+- M00: cartão do simulado na trilha, início imediato; 50 questões/120 minutos; nenhuma configuração/validação editável.
+- M01: Q1 findFirst(); resposta C correta. Q2 Period/Duration; respostas C e D corretas. Seleção, salvamento e avanço por teclado; foco azul de 3 px. Não há confiança nesse fluxo.
+- M02: confirmação de envio; cancelamento via Shift+Tab/Enter preservou tentativa; confirmação final enviada por Shift+Tab/Enter.
+- M03/M04: resultado 2/50, nota 4%, 48 em branco; Q1 e Q2 expandidas com explicações e referências Java SE 21 coerentes.
+- H01: histórico mostrou o simulado concluído e o link de resultado reabriu a página.
+- Leitor de tela BLOCKED, sem fala observável. Filtros não reexercitados. Nenhum request ID ou endpoint de sucesso mostrado pela UI. Sem issue nova.
+- Matriz agora: 53 combinações, 0 PASS geral, 4 FAIL, 2 BLOCKED, 41 NOT TESTED, 6 N/A. A revisão integral das 372 questões continua em #529.
+
+### Capturas r6
+- [01 — cartão/início do simulado](screenshots/continuation-r6/01-mock-config-mobile.jpg)
+- [02–03 — Q1 antes da resposta e alternativas](screenshots/continuation-r6/02-mock-question-unanswered-mobile.jpg)
+- [04–08 — confirmação, cancelamento, Q2 e seleção](screenshots/continuation-r6/04-mock-submit-confirm-mobile.jpg)
+- [09–10 — revisão Q1](screenshots/continuation-r6/09-result-question1-top-mobile.jpg)
+- [11–12 — revisão Q2](screenshots/continuation-r6/11-result-question2-top-mobile.jpg)
+- [13 — resumo do resultado](screenshots/continuation-r6/13-mock-result-summary-mobile.jpg)
+- [14 — histórico com o resultado](screenshots/continuation-r6/14-history-mobile-with-mock-result.png)
+
+Matriz: [ROUTE_STATE_MATRIX.md](ROUTE_STATE_MATRIX.md) · Relatório: [ROUTE_INVENTORY_REPORT.md](ROUTE_INVENTORY_REPORT.md) · Manifesto: [SHA256SUMS.csv](SHA256SUMS.csv)

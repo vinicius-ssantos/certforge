@@ -8,12 +8,12 @@
 
 ## Resultado do inventário
 
-A matriz contém **52 combinações rota + estado**:
+A matriz contém **53 combinações rota + estado**:
 - **20 templates** de rotas de autenticação e da área do aluno;
 - **1 fallback** para rota inexistente;
 - **6 rotas editoriais/administrativas** explicitamente separadas e fora da jornada do aluno.
 
-As 52 linhas foram classificadas pelo status geral estrito: **0 PASS, 4 FAIL, 2 BLOCKED, 40 NOT TESTED e 6 N/A**. Status geral PASS exige uma evidência exercitada para o estado e as modalidades aplicáveis; capturas herdadas podem confirmar o resultado funcional/desktops sem converter uma linha inteira em PASS quando móvel, teclado ou leitor de tela continuam sem cobertura. Cada coluna de modalidade mostra seu próprio resultado. Portanto, **este inventário não conclui cobertura completa**.
+As 53 linhas foram classificadas pelo status geral estrito: **0 PASS, 4 FAIL, 2 BLOCKED, 41 NOT TESTED e 6 N/A**. Status geral PASS exige uma evidência exercitada para o estado e as modalidades aplicáveis; capturas herdadas podem confirmar o resultado funcional/desktops sem converter uma linha inteira em PASS quando móvel, teclado ou leitor de tela continuam sem cobertura. Cada coluna de modalidade mostra seu próprio resultado. Portanto, **este inventário não conclui cobertura completa**.
 
 ### Falhas confirmadas já rastreadas
 
@@ -51,7 +51,7 @@ Testados via interface do review local, sem autenticacao: login inicial em deskt
 
 A confirmacao visual e por teclado da mensagem de recuperacao pertence ao defeito ja rastreado em [#528](https://github.com/vinicius-ssantos/certforge/issues/528). Nenhuma issue nova foi criada. Validacao vazia de cadastro e redirecionamento de rota protegida corresponderam ao comportamento esperado.
 
-A sessao local autorizada nao estava presente no navegador conectado. Nao foram inseridas credenciais, nao foi criada conta e fluxos autenticados nao foram reexecutados. O leitor de tela permanece BLOCKED: Narrator inativo, sem fala observavel. Versao do navegador, user-agent e digest da imagem do app nao estavam expostos. Nenhuma questao foi apresentada nesta rodada. Inventario permanece incompleto: 0 PASS geral, 4 FAIL, 2 BLOCKED, 40 NOT TESTED e 6 N/A. Nada foi alterado no produto, dados publicados, PRs ou deploy.
+A sessao local autorizada nao estava presente no navegador conectado. Nao foram inseridas credenciais, nao foi criada conta e fluxos autenticados nao foram reexecutados. O leitor de tela permanece BLOCKED: Narrator inativo, sem fala observavel. Versao do navegador, user-agent e digest da imagem do app nao estavam expostos. Nenhuma questao foi apresentada nesta rodada. Inventario permanece incompleto: 0 PASS geral, 4 FAIL, 2 BLOCKED, 41 NOT TESTED e 6 N/A. Nada foi alterado no produto, dados publicados, PRs ou deploy.
 ## Continuação r5 — estado de cadastro autenticado
 
 Em 29/11/2026, no review local 127.0.0.1:8082, um cadastro sintético foi concluído pelo fluxo normal da interface. A UI redirecionou para / e mostrou a ação “Sair”. O dashboard foi inspecionado em 1440×1000 e 390×844; ambas as capturas duráveis estão em screenshots/continuation-r5/. Não foi observado overflow horizontal (document width 1425 e 375, respectivamente). A tentativa inicial de Tab via Playwright expirou; via teclado da página, foram verificados skip link, sequência principal e foco visível (3 px), além de Shift+Tab e Enter no skip link. Essa cobertura é parcial. Narrator não estava ativo e não houve fala observável; leitor de tela segue BLOCKED. Nenhuma questão foi apresentada e a revisão integral continua na #529. A linha A07 conserva status geral NOT TESTED.
@@ -61,3 +61,21 @@ Em 29/11/2026, no review local 127.0.0.1:8082, um cadastro sintético foi conclu
 No review local, abri /tracks/java-certification pela navegação e iniciei prática no tópico Date/time/text/numeric/boolean. A sessão 39231699-ff5b-4c27-b6ae-a5e98d4239f3 começou com 10 questões. Em 390×844, conferi Q1 (“What does this program print?”; "ab".repeat(3) → B/ababab) e Q2 (Integer boxing; B garantida para 100), cada uma com feedback correto. Explicações e referências estavam coerentes para essas duas questões: Java SE 21 String.repeat(int), JLS §§5.1.7 e 15.21.3 e Integer API. Isso é amostra, não aprovação da base.
 
 Na Q2, teclado: Shift+Tab para alternativa B, Space, Tab para confiança Alta e botão de envio, Enter enviou. Foco azul sólido de 3 px. Após feedback, referências e botões Próxima questão/Encerrar foram alcançados por Tab. O loading da prática e as telas longas foram capturados em estados/posições complementares porque a captura fullPage e gestos de scroll expiraram. Capturas 12–20 na pasta r5; nenhuma inconsistência reproduzível foi aberta como issue nova. Console sem erros/avisos; a UI não exibiu IDs de questões ou request IDs. Narrator inativo; leitor de tela BLOCKED. #529 continua sendo o rastreador da revisão integral.
+
+
+## Continuação r6 — galeria e jornada de simulado mobile
+
+- Criada galeria HTML navegável para as capturas preservadas, agrupada por seção/rota/estado/status; cada miniatura abre a imagem original e indica viewport e proveniência. Evidência herdada não é promovida a PASS apenas por existir.
+- Simulado exercitado pela UI local em 390×844. O início é imediato a partir da trilha Java, sem configuração editável. Duas questões respondidas: Q1 findFirst() (C, correta) e Q2 Period/Duration (C e D, corretas). A UI não oferece confiança nesse fluxo.
+- Confirmação avisou 49 questões em branco; Continuar respondendo foi acionado com Shift+Tab/Enter e manteve a tentativa. Depois da segunda resposta, aviso mostrou 48 em branco; entrega com Shift+Tab/Enter abriu o resultado.
+- Resultado: 2/50 corretas e respondidas, nota de prática 4%, 48 sem resposta; advertência de que o resultado não prevê o exame oficial. As revisões expandidas mostraram alternativas, explicação e referências Java SE 21 coerentes na amostra.
+- Pelo histórico móvel, a tentativa aparece concluída e o link retorna ao resultado.
+- 14 novas capturas, todas inspecionadas; total durável agora 126 imagens. Sessão local 1d670698-783e-41e9-806d-9ccdf8c0f02b. IDs de questões/request IDs, endpoint e payload de sucesso não foram apresentados pela UI; digest de imagem não foi coletado.
+- Leitor de tela permanece BLOCKED por ausência de fala observável. Nenhum defeito distinto reproduzível foi confirmado; cabeçalho e tabela com rolagem horizontal são observações de usabilidade, sem issue nova nesta rodada.
+- Cobertura estrita atualizada: 53 combinações, 0 PASS geral, 4 FAIL, 2 BLOCKED, 41 NOT TESTED e 6 N/A. A revisão integral das 372 questões permanece em #529.
+
+## Arquivos
+- [Galeria visual](VISUAL_GALLERY.html)
+- [Matriz de rotas e estados](ROUTE_STATE_MATRIX.md)
+- [Relatório do inventário](ROUTE_INVENTORY_REPORT.md)
+- [Manifesto SHA-256](SHA256SUMS.csv)
