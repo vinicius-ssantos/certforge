@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import { describe, expect, it } from "vitest";
+import { problem } from "../test/fakeServer";
 import { javaTrack, renderApp } from "../test/render";
 
 const MOCK_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -176,6 +177,37 @@ describe("mock exam flow", () => {
     expect(call?.headers.get("Idempotency-Key")).toMatch(/^[0-9a-f-]{36}$/);
     expect(call?.body).toEqual({ selectedOptions: ["A"] });
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("keeps the selected answer after a save failure and retries with the same key", async () => {
+    const user = userEvent.setup();
+    const path = `/api/study/mock-exams/${MOCK_ID}/questions/0/response`;
+    const { fetch } = renderApp({
+      [`GET /api/study/mock-exams/${MOCK_ID}`]: { body: mock() },
+      [`POST ${path}`]: problem(503, "service_unavailable"),
+    }, { path: `/mock-exams/${MOCK_ID}` });
+
+    const option = await screen.findByRole("radio", { name: /First option/ });
+    await user.click(option);
+    await user.click(screen.getByRole("button", { name: "Save answer" }));
+    expect(await screen.findByText(/Could not save the answer/)).toBeInTheDocument();
+    expect(option).toBeChecked();
+    expect(screen.queryByText("Question 1 saved.")).not.toBeInTheDocument();
+
+    fetch.on(`POST ${path}`, { status: 201, body: {
+      position: 0,
+      revisionId: question(0).question.revisionId,
+      selectedOptions: ["A"],
+      submittedAt: "2099-10-03T02:01:00Z",
+    } });
+    await user.click(screen.getByRole("button", { name: "Save answer" }));
+    expect(await screen.findByText("Question 1 saved.")).toBeInTheDocument();
+    expect(screen.getByText("Mock question 2?")).toBeInTheDocument();
+    const calls = fetch.calls.filter((entry) => entry.method === "POST" && entry.path === path);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.headers.get("Idempotency-Key")).toMatch(/^[0-9a-f-]{36}$/);
+    expect(calls[1]?.headers.get("Idempotency-Key")).toBe(calls[0]?.headers.get("Idempotency-Key"));
+    expect(calls[1]?.body).toEqual({ selectedOptions: ["A"] });
   });
 
   it("retains unsaved selections across questions and a tab reload", async () => {
