@@ -104,3 +104,11 @@ As questões eram em inglês e a interface identificou que foram revisadas por I
 - Resultado: confirmacao do achado #528. Nenhum defeito distinto, portanto nenhuma issue nova.
 - Totais estritos: 52 linhas; 0 PASS, 4 FAIL, 2 BLOCKED, 40 NOT TESTED, 6 N/A. Auditoria continua incompleta.
 - Manifesto SHA-256 atualizado para as 99 imagens e tres documentos do inventario.
+## Continuacao r5 — 29/11/2026
+
+- Cadastro sintético executado pelo formulário /register na instalação review local; o redirecionamento para / e o botão “Sair” confirmaram sessão autenticada. Credencial registrada apenas no .env local ignorado pelo Git; segredo não aparece no artefato.
+- Nova evidência inspecionada: screenshots/continuation-r5/08-home-mobile-authenticated.png (390×844) e 09-home-desktop-authenticated.png (1440×1000). Ambas mostram o dashboard autenticado; sem overflow horizontal (scrollWidth 375/1425).
+- Tab via automação expirou sem sequência de foco conclusiva: teclado NOT TESTED. Leitor de tela BLOCKED (Narrator inativo; fala não observável).
+- A07 atualizado: resultado funcional/cadastro e visual desktop/mobile PASS, status geral NOT TESTED pelas modalidades pendentes. Totais da matriz continuam 52 linhas: 0 PASS geral, 4 FAIL, 2 BLOCKED, 40 NOT TESTED e 6 N/A.
+- Digest review app: SHA-256 a769f333508ff5da4354022396e78c523e88f2d06fc0ced7739d52160b7485fd; web: SHA-256 58d2266c388d5b5f64447172485bb48c97c702b131d64e156546a6c538ed750a. Nenhuma questão foi exibida nesta continuação; #529 continua cobrindo a revisão integral.
+- Contagem: 101 capturas (90 anteriores + 9 r4 + 2 r5). Nenhuma alteração no produto, dados publicados, PR, merge ou deploy.
