@@ -99,6 +99,24 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const canFocusQuestion = useRef(false);
 
+  useEffect(() => {
+    if (!mapOpen) return;
+
+    function dismissMap(event: KeyboardEvent) {
+      const trigger = mapToggle.current;
+      if (event.defaultPrevented || event.key !== "Escape" || !trigger?.getClientRects().length) return;
+      if (!(event.target instanceof HTMLElement)
+        || (event.target !== trigger && !event.target.closest("#mock-map"))) return;
+
+      event.preventDefault();
+      setMapOpen(false);
+      trigger.focus();
+    }
+
+    document.addEventListener("keydown", dismissMap);
+    return () => document.removeEventListener("keydown", dismissMap);
+  }, [mapOpen]);
+
   function goToQuestion(next: number) {
     setMapOpen(false);
     if (next === position) {
@@ -277,14 +295,7 @@ function MockExamSession({ sessionId }: { sessionId: string }) {
             {t.ux.map}
           </button>
         </div>
-        <div className="mock-layout" onKeyDown={(event) => {
-          if (event.key === "Escape" && mapOpen && mapToggle.current?.getClientRects().length
-            && event.target instanceof HTMLElement && event.target.closest("#mock-map")) {
-            event.preventDefault();
-            setMapOpen(false);
-            mapToggle.current.focus();
-          }
-        }}>
+        <div className="mock-layout">
           <aside id="mock-map" className={mapOpen ? "map-open" : "map-closed"} aria-label={t.mock.navigationLabel}>
             <h2>{t.mock.questions}</h2>
             <label className="mock-nav-filter">
