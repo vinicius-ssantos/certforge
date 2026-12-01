@@ -146,3 +146,7 @@ Matriz: [ROUTE_STATE_MATRIX.md](ROUTE_STATE_MATRIX.md) · Relatório: [ROUTE_INV
 ## R7
 
 [Regressão, entrega e resultado](AUDIT_R7.md) — quatro capturas novas e atualização de M01–M04 e H01.
+
+## R8
+
+[Resultado com os três estados](AUDIT_R8.md) — duas capturas novas.
