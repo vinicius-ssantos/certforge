@@ -1,0 +1,5 @@
+## Evidence and decisions
+
+OpenJDK 21 HashMap `getNode` checks the stored spread hash even after selecting a bucket. A hash change can therefore cause a miss within the same bucket. PostgreSQL transaction isolation documentation describes serializable execution and possible retry; Jakarta Persistence describes lock modes. The scenario makes its concurrent read-modify-write schedule explicit. Both questions remain unapproved pending independent content-bound review; no runtime revision is changed.
+
+Primary evidence: [OpenJDK 21 HashMap](https://raw.githubusercontent.com/openjdk/jdk21u/master/src/java.base/share/classes/java/util/HashMap.java) (`hash`, `Node.hash`, `getNode`, `putVal`); [Hibernate 6.4 entity equality](https://docs.hibernate.org/orm/6.4/userguide/html_single/Hibernate_User_Guide.html#entity-pojo-equalshashcode); [PostgreSQL transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html); and [Jakarta Persistence LockModeType](https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/LockModeType.html). The original reference labels' question-mark separators were corrected during the technical edit.

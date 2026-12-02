@@ -3,8 +3,8 @@
   "topicId": "a3000000-0000-4000-8000-000000000106",
   "difficulty": "HARD",
   "difficultyRationale": "A classic, hard-to-debug JPA footgun: the entity's identity contract silently breaks only before the database assigns an id, which is exactly when the entity is most often placed into a Set.",
-  "prompt": "An entity overrides `equals()` and `hashCode()` based solely on its database-generated `id` field (`@GeneratedValue`). A test does: `Product p = new Product(); products.add(p);` (a `HashSet<Product>`), then calls `em.persist(p)`, which assigns `p.setId(42L)` during the flush. After the flush, `products.contains(p)` returns `false` even though `p` is still the same object reference held in the set. Why?",
-  "explanation": "Before `persist()` assigns an id, `p.getId()` is `null`, so `p.hashCode()` is computed from a null id (typically some fixed or class-based value). `HashSet` placed `p` into a bucket based on that pre-persist hash code. After `persist()` sets the id to 42, `p.hashCode()` now returns a different value computed from `42` — but the `HashSet` never re-buckets an existing element when its hash code changes after insertion. `contains()` recomputes the hash code for the lookup, looks in the bucket matching the *new* hash, and doesn't find `p` there, because `p` is still sitting in the bucket matching its *old* (pre-persist) hash.",
+  "prompt": "On OpenJDK 21, a JPA entity overrides `equals()` and `hashCode()` based on its database-generated `id` (`@GeneratedValue`). Its null-id hash is 0 and its hash after assignment is 42. A test adds a new `Product p` to a `HashSet<Product>`, then calls `em.persist(p)` and flushes; in this scenario the generated id becomes 42. After the flush, `products.contains(p)` returns `false`, although the set still holds the same object reference. Why?",
+  "explanation": "The set inserted `p` with hash 0. In OpenJDK 21 the backing HashMap stores an insertion-time spread hash in its node. After the id changes, lookup computes the spread hash from the new hash 42; it does not match the stored hash, and the set does not reindex the element when a field changes. A different bucket is not required for the lookup to fail: even entries in the same bucket are checked against the stored hash before equality. This is why a mutable id-based hash is unsafe while the entity is in a hash-based set.",
   "options": [
     {
       "key": "A",
@@ -26,9 +26,9 @@
     },
     {
       "key": "D",
-      "text": "Because `hashCode()` is id-based and the id changes from null to 42 during the flush, `p`'s hash code changes after it was already placed in a bucket; `HashSet` doesn't re-bucket on hash-code change, so a post-persist `contains()` look-up misses it in its new, different bucket.",
+      "text": "The id assignment changes the hash after insertion. The set does not reindex the element; lookup uses the new hash, which no longer matches the insertion-time hash, so `contains()` misses the existing element.",
       "correct": true,
-      "explanation": "Correct. This is the standard explanation for why basing `equals`/`hashCode` on a mutable, database-assigned id breaks `HashSet`/`HashMap` semantics for entities added before they're persisted."
+      "explanation": "Correct. In OpenJDK 21 the stored spread hash and the freshly computed lookup hash differ. This can fail even if both hashes select the same bucket."
     }
   ],
   "references": [
@@ -37,7 +37,7 @@
       "url": "https://docs.hibernate.org/orm/6.4/userguide/html_single/Hibernate_User_Guide.html#entity-pojo-identifier"
     },
     {
-      "title": "OpenJDK 21 HashMap implementation ? Node.hash, hash, getNode and putVal",
+      "title": "OpenJDK 21 HashMap implementation — Node.hash, hash, getNode and putVal",
       "url": "https://raw.githubusercontent.com/openjdk/jdk21u/master/src/java.base/share/classes/java/util/HashMap.java"
     }
   ],
