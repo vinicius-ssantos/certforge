@@ -72,6 +72,7 @@ class AuthorizationMatrixIT {
   private static final Set<String> OPEN =
       Set.of(
           "GET /api/auth/csrf",
+          "GET /api/auth/support",
           "POST /api/auth/register",
           "POST /api/auth/login",
           "GET /api/auth/me");

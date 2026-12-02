@@ -51,9 +51,9 @@ Commit both files. CI fails when they are stale.
 
 ### Installation support link
 
-Set `VITE_SUPPORT_URL` at frontend build time to an installation-owned `https://`
-URL or `mailto:` address. The sign-in help exposes this public contact link; do
-not put credentials or private tokens in it. Unsupported schemes are ignored.
-When unset, help explicitly says that no support channel is configured and directs
-visitors to reply to the invitation/message containing the installation address.
-This setting does not add a password-reset service or disclose account details.
+Set `CERTFORGE_SUPPORT_URL` in the backend runtime environment (release/review
+Compose forwards it) to a public installation-owned HTTPS URL or a simple
+`mailto:` address. This replaces the old build-time `VITE_SUPPORT_URL` setting;
+no web rebuild is needed after changing the runtime configuration. See
+[operator instructions](../docs/engineering/account-support-528.md).
+No automatic password reset, email delivery or account lookup is provided.

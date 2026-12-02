@@ -32,6 +32,8 @@ server:
 
 certforge:
   identity:
+    # Public contact route, not a password reset service. Never put credentials in this value.
+    support-url: ${CERTFORGE_SUPPORT_URL:}
     # Session cookie Secure flag. Leave empty to follow the request scheme; set to true when
     # TLS is terminated by a proxy in front of the app.
     secure-cookie: ${SESSION_COOKIE_SECURE:}

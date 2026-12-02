@@ -47,6 +47,14 @@ class IdentityIT {
   @Autowired AccountService accounts;
   @Autowired JdbcTemplate jdbc;
 
+  @Test
+  void absentSupportIsAnonymousAndNotCached() throws Exception {
+    mvc.perform(get("/api/auth/support"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.supportUrl").doesNotExist());
+  }
+
   // ---- helpers -------------------------------------------------------------------------------
 
   /** A unique client address per call so the in-memory throttle never leaks between tests. */

@@ -501,6 +501,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["support"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog/general-tracks": {
         parameters: {
             query?: never;
@@ -2138,6 +2154,9 @@ export interface components {
             /** Format: int32 */
             technicalReview: number;
         };
+        SupportView: {
+            supportUrl: string | null;
+        };
         TopicAvailability: {
             /** Format: int32 */
             available: number;
@@ -3000,6 +3019,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    support: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SupportView"];
                 };
             };
         };

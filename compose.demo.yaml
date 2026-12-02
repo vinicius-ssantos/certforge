@@ -3,6 +3,7 @@ services:
   app:
     environment:
       CERTFORGE_CONTENT_ALLOW_FIXTURES: "true"
+      CERTFORGE_SUPPORT_URL: ""
       VERCEL_TOKEN: ""
       VERCEL_TEAM_ID: ""
       VERCEL_PROJECT_ID: ""

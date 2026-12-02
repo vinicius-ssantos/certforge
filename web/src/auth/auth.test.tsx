@@ -97,6 +97,35 @@ describe("signing in", () => {
   });
 });
 
+describe("installation access help", () => {
+  it.each(["https://support.example.com/help", "mailto:help@example.com"])("exposes a configured public contact %s", async (supportUrl) => {
+    const { fetch } = renderApp({
+      "GET /api/auth/support": { body: { supportUrl } },
+    }, { signedIn: false, path: "/login" });
+    await userEvent.click(await screen.findByText("Trouble signing in?"));
+    expect(await screen.findByRole("link", { name: "Contact installation support" })).toHaveAttribute("href", supportUrl);
+    expect(screen.getByText("Automatic password reset by email is not available.")).toBeVisible();
+    expect(fetch.calls.filter(call => call.path === "/api/auth/support").every(call => !call.query.toString() && call.method === "GET")).toBe(true);
+  });
+
+  it("does not render an unsafe contact even if the response is malformed", async () => {
+    renderApp({ "GET /api/auth/support": { body: { supportUrl: "javascript:alert(1)" } } }, { signedIn: false, path: "/login" });
+    await userEvent.click(await screen.findByText("Trouble signing in?"));
+    expect(await screen.findByText(/no support channel configured/)).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Contact installation support" })).not.toBeInTheDocument();
+  });
+
+  it("distinguishes a network failure from no contact and retries", async () => {
+    const { fetch } = renderApp({ "GET /api/auth/support": problem(503, "internal_error") }, { signedIn: false, path: "/login" });
+    await userEvent.click(await screen.findByText("Trouble signing in?"));
+    expect(await screen.findByText(/support contact could not be loaded/)).toBeVisible();
+    expect(screen.queryByText(/no support channel configured/)).not.toBeInTheDocument();
+    fetch.on("GET /api/auth/support", { body: { supportUrl: "mailto:help@example.com" } });
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("link", { name: "Contact installation support" })).toHaveAttribute("href", "mailto:help@example.com");
+  });
+});
+
 describe("creating an account", () => {
   it("checks the password length before sending anything", async () => {
     const user = userEvent.setup();
@@ -228,6 +257,7 @@ describe("session handling", () => {
 it("explains the installation contact route when no support is configured", async () => {
   renderApp({}, { signedIn: false, path: "/login" });
   await userEvent.click(await screen.findByText("Trouble signing in?"));
-  expect(screen.getByText(/no support channel configured/)).toBeVisible();
+  expect(await screen.findByText(/no support channel configured/)).toBeVisible();
+  expect(screen.getByText("Automatic password reset by email is not available.")).toBeVisible();
   expect(screen.getByRole("link", { name: "CertForge" })).toHaveAttribute("href", "/login");
 });

@@ -95,7 +95,7 @@ class SecurityConfig {
                     // in production the endpoint does not exist.
                     .requestMatchers("/v3/api-docs", "/v3/api-docs/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/auth/csrf")
+                    .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/api/auth/support")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login")
                     .permitAll()

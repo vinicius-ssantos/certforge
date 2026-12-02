@@ -1,17 +1,39 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useApi } from "../api/ApiProvider";
+import { unwrap } from "../api/problem";
 import { useText } from "../i18n/useText";
 import { ErrorSummary, TextField } from "../ui/Form";
 import { errorMessage } from "../ui/messages";
 import { useDocumentTitle } from "../ui/useDocumentTitle";
 import { useAuth } from "./AuthContext";
 
+// Defense in depth: the server validates the installation setting before publishing it.
+function safeContact(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && url.hostname && !url.username && !url.password && !url.search && !url.hash) return url.href;
+    if (url.protocol === "mailto:" && /^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(url.pathname) && !url.search && !url.hash) return url.href;
+  } catch {
+    // Invalid or unsupported links must never become clickable.
+  }
+  return null;
+}
+
 export function LoginPage() {
   const t = useText();
-  const configuredSupport = import.meta.env.VITE_SUPPORT_URL as string | undefined;
-  const support = configuredSupport && /^(https:\/\/|mailto:)/i.test(configuredSupport) ? configuredSupport : null;
+  const api = useApi();
   useDocumentTitle(t.auth.signIn);
   const { state, login } = useAuth();
+  const support = useQuery({
+    queryKey: ["installation-support"],
+    queryFn: () => unwrap(api.GET("/api/auth/support")),
+    enabled: state.status !== "authenticated",
+    retry: false,
+  });
+  const contact = safeContact(support.data?.supportUrl);
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? "/";
 
@@ -80,7 +102,11 @@ export function LoginPage() {
       </form>
       <details className="access-help">
         <summary>{t.auth.accessHelp}</summary>
-        {support ? <><p>{t.auth.accessHelpBody}</p><a href={support}>{t.ux.support}</a></> : <p>{t.ux.noSupport}</p>}
+        <p>{t.auth.noSelfServiceRecovery}</p>
+        {support.isPending ? <p role="status">{t.states.loading}…</p>
+          : support.isError ? <><p role="status">{t.auth.supportUnavailable}</p><button type="button" onClick={() => void support.refetch()}>{t.states.tryAgain}</button></>
+          : contact ? <><p>{t.auth.accessHelpBody}</p><a href={contact}>{t.ux.support}</a></>
+          : <p>{t.ux.noSupport}</p>}
       </details>
       <p>
         {t.auth.newHere} <Link to="/register">{t.auth.createOne}</Link>

@@ -2859,6 +2859,15 @@
         "required" : [ "all", "approved", "deprecated", "draft", "published", "technicalReview" ],
         "type" : "object"
       },
+      "SupportView" : {
+        "properties" : {
+          "supportUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "supportUrl" ],
+        "type" : "object"
+      },
       "TopicAvailability" : {
         "properties" : {
           "available" : {
@@ -4103,6 +4112,25 @@
           }
         },
         "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/auth/support" : {
+      "get" : {
+        "operationId" : "support",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "installation-support-controller" ]
       }
     },
     "/api/catalog/general-tracks" : {
