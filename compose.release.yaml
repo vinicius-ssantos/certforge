@@ -40,6 +40,7 @@ services:
       # container overwrites. Without this every client would share one rate-limit bucket.
       SERVER_FORWARD_HEADERS_STRATEGY: framework
       CERTFORGE_CONTENT_ALLOW_FIXTURES: "false"
+      CERTFORGE_SUPPORT_URL: ${CERTFORGE_SUPPORT_URL:-}
       # Orchestrator-only credentials; never passed into a lab VM or the web service.
       VERCEL_TOKEN: ${VERCEL_TOKEN:-}
       VERCEL_TEAM_ID: ${VERCEL_TEAM_ID:-}

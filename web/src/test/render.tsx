@@ -182,6 +182,7 @@ export function renderApp(
     "GET /api/auth/me": signedIn
       ? { body: options.as ?? account }
       : { status: 401, body: { code: "unauthenticated", status: 401, title: "Unauthorized" } },
+    "GET /api/auth/support": { body: { supportUrl: null } },
     "GET /api/auth/csrf": { body: { headerName: "X-XSRF-TOKEN", token: "test-csrf-token" } },
     // Empty by default (#176): most tests are about certification tracks and have no reason to
     // care that this call exists. A test exercising general tracks overrides it via `routes`.

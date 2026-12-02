@@ -41,7 +41,7 @@ export const en = {
     answers: "Answers and explanation",
     references: "References",
     support: "Contact installation support",
-    noSupport: "This installation has no support channel configured. Reply to the invitation or message that gave you this address, or contact the person who shared it.",
+    noSupport: "This installation has no support channel configured. Ask its operator to configure a contact route, or contact the person who shared the installation address.",
     search: "Find a track by name or provider",
     noMatches: "No tracks match this search.",
     clear: "Clear search",
@@ -153,7 +153,9 @@ export const en = {
 
   auth: {
     accessHelp: "Trouble signing in?",
-    accessHelpBody: "Ask the administrator of this installation to help you recover access to your account.",
+    accessHelpBody: "Contact this installation’s support to ask about recovering access. Never send your password.",
+    noSelfServiceRecovery: "Automatic password reset by email is not available.",
+    supportUnavailable: "The support contact could not be loaded. Try again or contact the installation operator.",
     signIn: "Sign in",
     signingIn: "Signing in…",
     createAccount: "Create account",

@@ -44,7 +44,7 @@ export const ptBR: Catalog = {
     answers: "Respostas e explicação",
     references: "Referências",
     support: "Contatar suporte da instalação",
-    noSupport: "Esta instalação não tem canal de suporte configurado. Responda ao convite ou à mensagem que trouxe este endereço, ou procure a pessoa que o compartilhou.",
+    noSupport: "Esta instalação não tem canal de suporte configurado. Peça ao operador que configure um canal de contato ou procure a pessoa que compartilhou o endereço da instalação.",
     search: "Encontrar trilha por nome ou provedor",
     noMatches: "Nenhuma trilha corresponde à busca.",
     clear: "Limpar busca",
@@ -141,7 +141,9 @@ export const ptBR: Catalog = {
 
   auth: {
     accessHelp: "Problemas para entrar?",
-    accessHelpBody: "Peça ao administrador desta instalação ajuda para recuperar o acesso à sua conta.",
+    accessHelpBody: "Contate o suporte desta instalação para pedir orientação sobre recuperar o acesso. Nunca envie sua senha.",
+    noSelfServiceRecovery: "A redefinição automática de senha por e-mail não está disponível.",
+    supportUnavailable: "Não foi possível carregar o contato de suporte. Tente novamente ou procure o operador da instalação.",
     signIn: "Entrar",
     signingIn: "Entrando…",
     createAccount: "Criar conta",
