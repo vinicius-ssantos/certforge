@@ -49,12 +49,31 @@ class SandboxLabOrchestrator {
 
   LabSession start(String labId) {
     LabSpec spec = requireLab(labId);
-    String sessionId = client.createSession(spec);
-    provision(sessionId, spec);
-    VercelSandboxClient.InteractiveCredential credential = client.openInteractive(sessionId);
-    sessionsById.put(sessionId, new StartedSession(labId, currentActor.require()));
-    log.info("lab session started labId={} sessionId={}", labId, sessionId);
-    return new LabSession(sessionId, labId, credential.url(), credential.token());
+    ActorId learner = currentActor.require();
+    String sessionId = null;
+    try {
+      sessionId = client.createSession(spec);
+      provision(sessionId, spec);
+      VercelSandboxClient.InteractiveCredential credential = client.openInteractive(sessionId);
+      sessionsById.put(sessionId, new StartedSession(labId, learner));
+      log.info("lab session started labId={} sessionId={}", labId, sessionId);
+      return new LabSession(sessionId, labId, credential.url(), credential.token());
+    } catch (RuntimeException failure) {
+      if (sessionId != null) {
+        try {
+          client.stop(sessionId);
+        } catch (RuntimeException cleanupFailure) {
+          // The provider TTL is still enforced. Do not expose upstream response details.
+          log.warn(
+              "Vercel Sandbox cleanup after failed startup did not succeed; provider TTL remains");
+        }
+      }
+      if (failure instanceof LabsException labsFailure) {
+        throw labsFailure;
+      }
+      log.warn("Vercel Sandbox startup failed ({})", failure.getClass().getSimpleName());
+      throw LabsException.sandboxUnavailable();
+    }
   }
 
   /**

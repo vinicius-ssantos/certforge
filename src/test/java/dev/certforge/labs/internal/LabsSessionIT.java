@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -66,7 +68,20 @@ class LabsSessionIT {
 
   @BeforeEach
   void prepare() throws Exception {
+    reset(client);
     learner = new EditorialFixtures(mvc, "labs-admin@example.com").user();
+  }
+
+  @Test
+  void unavailableSandboxReturnsSafeActionableProblem() throws Exception {
+    doThrow(LabsException.sandboxUnavailable()).when(client).createSession(any());
+    mvc.perform(
+            post("/api/labs/" + DOCKER_LAB + "/sessions").with(csrf()).cookie(learner.session()))
+        .andExpect(status().isServiceUnavailable())
+        .andExpect(jsonPath("$.code").value("lab_sandbox_unavailable"))
+        .andExpect(jsonPath("$.requestId").isNotEmpty())
+        .andExpect(jsonPath("$.title").value("Lab execution service is unavailable"));
+    verify(client, never()).openInteractive(any());
   }
 
   @Test

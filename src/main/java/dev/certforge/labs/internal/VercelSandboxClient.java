@@ -5,6 +5,9 @@ import dev.certforge.labs.LabSpec;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 
@@ -17,19 +20,40 @@ import tools.jackson.databind.JsonNode;
  */
 final class VercelSandboxClient {
 
+  private static final Logger log = LoggerFactory.getLogger(VercelSandboxClient.class);
   private static final String BASE_URL = "https://api.vercel.com";
 
   private final RestClient restClient;
   private final VercelSandboxProperties properties;
 
   VercelSandboxClient(RestClient.Builder restClientBuilder, VercelSandboxProperties properties) {
-    this.restClient =
+    this.properties = properties;
+    List<String> missing = properties.missingSettings();
+    if (!missing.isEmpty()) {
+      log.warn("Vercel-backed labs unavailable: missing operator settings {}", missing);
+    }
+    RestClient.Builder builder =
         restClientBuilder
             .baseUrl(BASE_URL)
-            .defaultHeader("Authorization", "Bearer " + properties.token())
             .defaultHeader("Content-Type", "application/json")
-            .build();
-    this.properties = properties;
+            .defaultStatusHandler(
+                HttpStatusCode::isError,
+                (request, response) -> {
+                  int status = response.getStatusCode().value();
+                  if (status == 401 || status == 403) {
+                    log.warn(
+                        "Vercel Sandbox authentication/authorization rejected (HTTP {}); verify token and project/team access",
+                        status);
+                  } else {
+                    log.warn("Vercel Sandbox request rejected (HTTP {})", status);
+                  }
+                  // Do not propagate the provider body, URL, headers or exception as a cause.
+                  throw LabsException.sandboxUnavailable();
+                });
+    if (missing.isEmpty()) {
+      builder.defaultHeader("Authorization", "Bearer " + properties.token());
+    }
+    this.restClient = builder.build();
   }
 
   /**
@@ -42,6 +66,9 @@ final class VercelSandboxClient {
    * the real API yet -- this refuses to guess it.
    */
   String createSession(LabSpec spec) {
+    if (!properties.missingSettings().isEmpty()) {
+      throw LabsException.sandboxUnavailable();
+    }
     if (spec.network().egress() != Egress.NONE) {
       throw new UnsupportedOperationException(
           "egress other than NONE is not implemented yet: " + spec.network().egress());
@@ -163,7 +190,7 @@ final class VercelSandboxClient {
     }
     if (node.isMissingNode() || node.isNull() || node.asString().isBlank()) {
       throw new IllegalStateException(
-          "expected a non-blank string at " + String.join(".", path) + " in " + root);
+          "expected a non-blank sandbox response field at " + String.join(".", path));
     }
     return node.asString();
   }

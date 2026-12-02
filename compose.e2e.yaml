@@ -8,3 +8,7 @@ services:
     environment:
       CERTFORGE_IDENTITY_THROTTLE_REGISTRATIONSPERIP: "1000"
       CERTFORGE_CONTENT_ALLOW_FIXTURES: "true"
+      # Disposable automated tests must not inherit live provider credentials.
+      VERCEL_TOKEN: ""
+      VERCEL_TEAM_ID: ""
+      VERCEL_PROJECT_ID: ""

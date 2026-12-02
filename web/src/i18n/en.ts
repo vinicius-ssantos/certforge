@@ -140,6 +140,7 @@ export const en = {
     openRevisionExists: "This question already has a revision in progress.",
     topicNotActive: "That topic is not active. Choose another one.",
     forbidden: "You do not have permission to do that.",
+    labSandboxUnavailable: "The lab execution service is temporarily unavailable. Try another activity or try again later. If it persists, contact support with the reference below.",
     labNotFound: "This lab does not exist or is not available.",
     labSessionNotFound: "This lab session does not exist any more. Start a new one.",
     serverSide: "Something went wrong on our side. Please try again.",

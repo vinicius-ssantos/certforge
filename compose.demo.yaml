@@ -3,6 +3,9 @@ services:
   app:
     environment:
       CERTFORGE_CONTENT_ALLOW_FIXTURES: "true"
+      VERCEL_TOKEN: ""
+      VERCEL_TEAM_ID: ""
+      VERCEL_PROJECT_ID: ""
   web:
     ports: !override
       - "127.0.0.1:8084:8080"

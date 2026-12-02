@@ -8,11 +8,18 @@ class LabsException extends ProblemException {
 
   private static final long serialVersionUID = 1L;
 
-  private LabsException(String code, String message) {
-    super(HttpStatus.NOT_FOUND, code, message);
+  private LabsException(HttpStatus status, String code, String message) {
+    super(status, code, message);
+  }
+
+  static LabsException sandboxUnavailable() {
+    return new LabsException(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "lab_sandbox_unavailable",
+        "Lab execution service is unavailable");
   }
 
   static LabsException notFound(String code, String message) {
-    return new LabsException(code, message);
+    return new LabsException(HttpStatus.NOT_FOUND, code, message);
   }
 }

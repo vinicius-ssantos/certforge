@@ -89,6 +89,29 @@ class SandboxLabOrchestratorTest {
   }
 
   @Test
+  void stopsAnAllocatedSessionWhenInteractiveSetupFails() {
+    LabCatalog catalog = mock(LabCatalog.class);
+    VercelSandboxClient client = mock(VercelSandboxClient.class);
+    LabSpec spec = labWithCommands("docker");
+    when(catalog.findByLabId("a-lab")).thenReturn(Optional.of(spec));
+    when(client.createSession(spec)).thenReturn("sbx_failed");
+    when(client.openInteractive("sbx_failed")).thenThrow(new RuntimeException("provider-secret"));
+    SandboxLabOrchestrator orchestrator =
+        new SandboxLabOrchestrator(catalog, client, actingAs(LEARNER));
+
+    assertThatThrownBy(() -> orchestrator.start("a-lab"))
+        .isInstanceOfSatisfying(
+            LabsException.class,
+            e -> {
+              assertThat(e.code()).isEqualTo("lab_sandbox_unavailable");
+              assertThat(e.getMessage()).doesNotContain("provider-secret");
+            });
+    verify(client).stop("sbx_failed");
+    assertThatThrownBy(() -> orchestrator.complete("sbx_failed"))
+        .isInstanceOf(NoSuchElementException.class);
+  }
+
+  @Test
   void doesNotProvisionDockerForALabThatDoesNotAllowIt() {
     LabCatalog catalog = mock(LabCatalog.class);
     VercelSandboxClient client = mock(VercelSandboxClient.class);
