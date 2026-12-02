@@ -3,12 +3,12 @@
   "topicId": "a3000000-0000-4000-8000-000000000106",
   "difficulty": "MEDIUM",
   "difficultyRationale": "The classic lost-update bug, stated as a concrete scenario rather than a definition, which is closer to how it actually gets found in production.",
-  "prompt": "An `Account` entity has a `balance` column with no `@Version` field and no explicit locking anywhere. Two concurrent requests both call `withdraw(50)` on the same account, each doing: read balance, subtract 50 in Java, save the new balance. The account started at 100, both requests report success, and the final balance in the database is 50 — not 0. What went wrong?",
-  "explanation": "Both transactions read `balance = 100` before either one had committed its own write, so each independently computed `100 - 50 = 50` using its own stale snapshot and saved that same result. With no `@Version` field to detect the conflict and no row lock to prevent it, the second UPDATE simply overwrote the first transaction's row with the same computed value, silently losing one of the two withdrawals — the classic lost-update problem that optimistic or pessimistic locking exists specifically to prevent.",
+  "prompt": "An `Account` entity has a `balance` column with no `@Version` field and no explicit locking. Two concurrent requests each run `withdraw(50)` in a separate transaction: read the balance, subtract 50 in Java, then save the computed balance. Both read 100 before either writes; both transactions commit and report success, but the final balance is 50, not 0. What went wrong?",
+  "explanation": "Both transactions read `balance = 100` before either wrote, so each independently computed `100 - 50 = 50` and saved that value. No version check or lock held across the read-modify-write detected or prevented the stale write. The second UPDATE overwrote the first result with the same value, losing one withdrawal. Optimistic version checks, suitable pessimistic locking, or an atomic update can prevent this pattern.",
   "options": [
     {
       "key": "A",
-      "text": "Both transactions read balance=100 before either had committed its own write, so each independently computed 100-50=50 and saved that value; with no @Version field and no row lock, the second UPDATE simply overwrote the first with the same result, silently losing one of the two withdrawals.",
+      "text": "Both transactions read balance=100 before either wrote, independently computed 100-50=50 and saved it. Without a version check or a lock held across the read-modify-write, the second UPDATE overwrote the first result, losing one withdrawal.",
       "correct": true,
       "explanation": "Correct. This is the textbook lost update: two transactions based their write on the same stale read, and nothing detected or prevented the second write from clobbering the first."
     },
@@ -22,7 +22,7 @@
       "key": "C",
       "text": "JPA entities are cached at the class level by default, so both requests actually shared the exact same in-memory Account object, and one request's subtraction overwrote the other's directly in Java heap memory before either request ever reached the database.",
       "correct": false,
-      "explanation": "Entities loaded in separate transactions get separate persistence-context instances; there's no class-level sharing of the same Java object across unrelated requests, so the conflict happens at the database write, not in shared heap memory."
+      "explanation": "Separate transaction-scoped persistence contexts normally hold separate managed instances; JPA does not share a single class-level entity instance between unrelated requests. The described conflict is between database writes, not a shared Java object."
     },
     {
       "key": "D",
@@ -33,11 +33,11 @@
   ],
   "references": [
     {
-      "title": "Jakarta Persistence Javadoc — LockModeType (optimistic and pessimistic lock modes exist specifically to prevent dirty and non-repeatable reads across concurrent transactions — the class of problem a lost update falls into)",
+      "title": "Jakarta Persistence Javadoc — LockModeType (optimistic and pessimistic locking)",
       "url": "https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/LockModeType.html"
     },
     {
-      "title": "PostgreSQL documentation ? Transaction Isolation, Serializable Isolation Level",
+      "title": "PostgreSQL documentation — Transaction Isolation, Serializable Isolation Level",
       "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
     }
   ],
