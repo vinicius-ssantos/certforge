@@ -545,7 +545,8 @@ class StudySessionIT {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(1))
         .andExpect(jsonPath("$[0].topicId").value(topicId.toString()))
-        .andExpect(jsonPath("$[0].available").value(0));
+        .andExpect(jsonPath("$[0].available").value(0))
+        .andExpect(jsonPath("$[0].recommendedQuestionCount").value(0));
     mvc.perform(get("/api/study/sessions/topic-availability").param("trackSlug", slug))
         .andExpect(status().isUnauthorized());
     mvc.perform(

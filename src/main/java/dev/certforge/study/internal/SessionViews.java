@@ -24,7 +24,7 @@ interface SessionViews {
       List<SessionQuestionView> questions) {}
 
   /** Counts only learner-eligible, published objective questions in the active general taxonomy. */
-  record TopicAvailability(UUID topicId, int available) {}
+  record TopicAvailability(UUID topicId, int available, int recommendedQuestionCount) {}
 
   record SessionQuestionView(int position, PublishedQuestion question, boolean answered) {}
 

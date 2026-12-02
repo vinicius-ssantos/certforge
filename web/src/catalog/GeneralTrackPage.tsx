@@ -37,17 +37,23 @@ export function GeneralTrackPage() {
   const availableByTopic = availability.data
     ? new Map(availability.data.map((topic) => [topic.topicId, topic.available]))
     : undefined;
+  const sessionSizeByTopic = availability.data
+    ? new Map(availability.data.map((topic) => [topic.topicId, topic.recommendedQuestionCount]))
+    : new Map<string, number>();
   const noQuestionsInTrack = Boolean(availability.data?.length && availability.data.every((topic) => topic.available === 0));
   useDocumentTitle(track.data?.name ?? t.track.fallbackName);
 
   const start = useMutation({
-    mutationFn: (topic: Topic) =>
-      unwrap(api.POST("/api/study/sessions", { body: { topicId: topic.id } })),
+    mutationFn: ({ topic, count }: { topic: Topic; count: number }) =>
+      unwrap(api.POST("/api/study/sessions", { body: { topicId: topic.id, questionCount: count } })),
     onSuccess: (session) => {
       void queryClient.invalidateQueries({ queryKey: ["history"] });
       navigate(`/sessions/${session.id}`);
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.code === "insufficient_content") {
+        void availability.refetch();
+      }
       const existing = isActiveSession(error) ? error.details["sessionId"] : undefined;
       if (typeof existing === "string") {
         navigate(`/sessions/${existing}`, { state: { resumed: true } });
@@ -76,12 +82,20 @@ export function GeneralTrackPage() {
           <h2 id="practice-topics" tabIndex={-1}>{t.track.topics}</h2>
           {availability.isError ? <ErrorState error={availability.error} onRetry={() => void availability.refetch()} /> : null}
           {noQuestionsInTrack ? <p className="content-empty-note" role="status">{t.track.noPublishedTrack}</p> : null}
-          {start.isError && !isActiveSession(start.error) ? <ErrorState error={start.error} /> : null}
+          {start.isError && !isActiveSession(start.error) ? (
+            start.error instanceof ApiError && start.error.code === "insufficient_content"
+              ? <p role="alert">{t.track.availabilityChanged}</p>
+              : <ErrorState error={start.error} />
+          ) : null}
           <TopicList
             topics={track.data.topics}
-            onStart={(topic) => start.mutate(topic)}
-            busy={start.isPending || availability.isPending}
+            onStart={(topic) => {
+              const count = sessionSizeByTopic.get(topic.id);
+              if (count && count > 0) start.mutate({ topic, count });
+            }}
+            busy={start.isPending || availability.isFetching || availability.isError}
             availableByTopic={availableByTopic}
+            sessionSizeByTopic={sessionSizeByTopic}
           />
           <p className="back">
             <Link to="/">{t.track.allTracks}</Link>

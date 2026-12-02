@@ -2865,12 +2865,16 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "recommendedQuestionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "topicId" : {
             "format" : "uuid",
             "type" : "string"
           }
         },
-        "required" : [ "available", "topicId" ],
+        "required" : [ "available", "recommendedQuestionCount", "topicId" ],
         "type" : "object"
       },
       "TopicCoverage" : {

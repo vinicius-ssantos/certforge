@@ -1,4 +1,4 @@
-import { adminApi, post, publishRevision, registerLearner, type QuestionView } from "./api";
+import { adminApi, listQuestions, post, publishRevision, registerLearner, type QuestionView } from "./api";
 import { expectNoA11yViolations, expectReflows, signIn } from "./helpers";
 import { expect, test } from "./test";
 import type { APIRequestContext } from "@playwright/test";
@@ -51,9 +51,9 @@ test.describe("general-knowledge preparation", () => {
     const admin = await adminApi();
     await post(admin, `/api/admin/catalog/tracks/${TRACK_ID}/activate`);
     await post(admin, `/api/admin/catalog/exam-versions/${VERSION_ID}/activate`);
-    // Matches the server's default session size; topped up each run is unnecessary here since
-    // this topic exists only for this spec.
-    for (let i = 0; i < 10; i += 1) {
+    // A partial bank must remain practisable; keep the same five questions across projects.
+    const existing = (await listQuestions(admin, "status=PUBLISHED")).filter((q) => q.prompt === PROMPT).length;
+    for (let i = existing; i < 5; i += 1) {
       await publishGeneralFixture(admin, TOPIC_ID, PROMPT);
     }
   });
@@ -80,6 +80,7 @@ test.describe("general-knowledge preparation", () => {
       page.getByRole("heading", { level: 1, name: "Infrastructure & DevOps Foundations" }),
     ).toBeVisible();
 
+    await expect(page.getByText("5 published · 5 per session")).toBeVisible();
     await page
       .locator("li")
       .filter({ hasText: TOPIC_NAME })
@@ -87,6 +88,7 @@ test.describe("general-knowledge preparation", () => {
       .click();
     await expect(page.getByRole("heading", { level: 1, name: "Practice session" })).toBeVisible();
     await expect(page.getByText(MARKER)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Question 1 of 5" })).toBeVisible();
 
     await page.getByLabel("The expected option").check();
     await page.getByLabel("High – I am certain").check();
