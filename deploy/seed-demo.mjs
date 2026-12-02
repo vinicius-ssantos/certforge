@@ -11,7 +11,7 @@
 // publishes. It therefore also serves as a check that the workflow works end to end on a real
 // deployment.
 //
-// Usage: node deploy/seed-demo.mjs [--url http://localhost:8081] [--count 10]
+// Usage: node deploy/seed-demo.mjs [--url http://127.0.0.1:8084] [--count 10]
 //        BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD must be the administrator's.
 import { Session, signInAdmin } from "./lib/session.mjs";
 
@@ -21,7 +21,11 @@ const option = (name, fallback) => {
   return at >= 0 ? args[at + 1] : fallback;
 };
 
-const url = option("url", process.env.E2E_BASE_URL ?? "http://localhost:8081");
+const url = option("url", "http://127.0.0.1:8084");
+if (!["http://127.0.0.1:8084", "http://localhost:8084"].includes(url)) {
+  console.error("Demo seeding is restricted to the isolated local demo at port 8084.");
+  process.exit(2);
+}
 const count = Number(option("count", "10"));
 const adminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
 const adminPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;

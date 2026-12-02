@@ -24,8 +24,8 @@ backend_url := env_var_or_default("BACKEND_URL", "http://localhost:8080")
 # other's containers (a plain `docker compose` would take the directory name and collide).
 dev := "docker compose -p certforge-dev"
 release := "docker compose -p certforge-release -f compose.release.yaml"
-# Relaxes reviewer separation and the registration throttle, for the test suite only.
-release_test := release + " -f compose.e2e.yaml"
+# Demonstration has its own database and loopback web port.
+demo_stack := "WEB_PORT=8084 APP_PORT=8087 docker compose -p certforge-demo -f compose.release.yaml -f compose.demo.yaml"
 # Separate named projects and volumes: E2E fixtures never reach release/review data.
 review_stack := "WEB_PORT=8082 APP_PORT=8085 docker compose -p certforge-review -f compose.release.yaml"
 e2e_stack := "WEB_PORT=8083 APP_PORT=8086 docker compose -p certforge-e2e -f compose.release.yaml -f compose.e2e.yaml"
@@ -40,7 +40,7 @@ _default:
 up:
     {{release}} up --build -d
     @just _wait
-    @echo "CertForge is at {{web_url}} — if it has no questions yet, run: just demo"
+    @echo "CertForge is at {{web_url}} - publish reviewed content through the editorial workflow"
 
 # An isolated, clean review installation with its own volume on :8082 (not :8081).
 # No demo questions or E2E fixtures are seeded. Existing release data stays untouched.
@@ -56,9 +56,15 @@ review-down:
 
 # Start it and publish ten clearly labelled demo questions, so there is something to practise on.
 [group('run')]
-demo: up
-    node deploy/seed-demo.mjs --url {{web_url}}
-    @echo "Sign in as {{BOOTSTRAP_ADMIN_EMAIL}} at {{web_url}}"
+demo:
+    {{demo_stack}} up --build -d
+    @just _wait http://127.0.0.1:8087
+    node deploy/seed-demo.mjs --url http://127.0.0.1:8084
+    @echo "Isolated demonstration: http://127.0.0.1:8084"
+
+[group('run')]
+demo-down:
+    {{demo_stack}} down
 
 # Stop it and keep the data.
 [group('run')]
@@ -68,7 +74,7 @@ down:
 # Stop it and delete the data, so the next start is a fresh database.
 [group('run')]
 reset:
-    {{release_test}} down -v
+    {{release}} down -v
 
 # Follow the logs, of everything or of one service: just logs app
 [group('run')]
@@ -210,7 +216,7 @@ verify-privacy:
 # How long the primary flows take for one learner, against their budgets.
 [group('inspect')]
 baseline rounds="20":
-    node deploy/measure-baseline.mjs --url {{web_url}} --rounds {{rounds}}
+    node deploy/measure-baseline.mjs --web http://127.0.0.1:8083 --rounds {{rounds}}
 
 # Back the database up, restore it into a new PostgreSQL and compare every table.
 [group('inspect')]

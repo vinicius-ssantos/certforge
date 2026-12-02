@@ -1,0 +1,8 @@
+# Only for an isolated local demo project (certforge-demo), never a learner release.
+services:
+  app:
+    environment:
+      CERTFORGE_CONTENT_ALLOW_FIXTURES: "true"
+  web:
+    ports: !override
+      - "127.0.0.1:8084:8080"

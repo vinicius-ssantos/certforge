@@ -197,6 +197,7 @@ jobs:
         run: |
           nohup java -jar target/certforge-*.jar \
             --certforge.identity.throttle.registrations-per-ip=1000 \
+            --certforge.content.allow-fixtures=true \
             > backend.log 2>&1 &
           for attempt in $(seq 1 60); do
             if curl -sf http://localhost:8080/actuator/health/readiness > /dev/null; then
@@ -352,6 +353,25 @@ jobs:
         run: |
           docker compose -f compose.release.yaml -f compose.e2e.yaml logs --no-color app > app.log
           node deploy/verify-privacy.mjs --logs app.log
+
+      - name: Refuse contaminated release database without deleting it
+        run: |
+          inventory() {
+            docker compose -f compose.release.yaml exec -T postgres psql -U certforge -d certforge -At -c "SELECT (SELECT count(*) FROM certforge.qb_question_revision), (SELECT count(*) FROM certforge.catalog_exam_objective_snapshot), (SELECT count(*) FROM certforge.catalog_exam_objective)"
+          }
+          before=$(inventory)
+          docker compose -f compose.release.yaml up -d --no-deps --force-recreate app
+          app_id=$(docker compose -f compose.release.yaml ps -aq app)
+          for attempt in $(seq 1 60); do
+            if [ "$(docker inspect --format '{{.State.Status}}' "$app_id")" = exited ]; then
+              test "$(docker inspect --format '{{.State.ExitCode}}' "$app_id")" != 0
+              docker logs "$app_id" 2>&1 | grep -E "Published fixture content detected|Fixture exam objectives detected"
+              test "$(inventory)" = "$before"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Contaminated database was not refused"; exit 1
 
       - name: Keep the reports and logs of a failed run
         if: failure()

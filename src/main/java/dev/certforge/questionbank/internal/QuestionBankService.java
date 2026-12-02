@@ -5,6 +5,7 @@ import dev.certforge.identity.AccountNames;
 import dev.certforge.identity.ActorId;
 import dev.certforge.identity.CurrentActor;
 import dev.certforge.identity.Permission;
+import dev.certforge.platform.FixtureContentPolicy;
 import dev.certforge.preparationcatalog.PreparationCatalog;
 import dev.certforge.preparationcatalog.TopicContext;
 import dev.certforge.preparationcatalog.TopicId;
@@ -21,6 +22,7 @@ import dev.certforge.questionbank.internal.AdminQuestionViews.RevisionView;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
+import jakarta.annotation.PostConstruct;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
  * replacement and deprecation emit {@link AuditFact}s as in-process events.
  */
 @Service
+@DependsOnDatabaseInitialization
 class QuestionBankService {
 
   static final String ACTION_APPROVED = "QUESTION_REVISION_APPROVED";
@@ -50,6 +54,7 @@ class QuestionBankService {
   private static final String ACTION = "action";
 
   private final QuestionRepository repository;
+  private final FixtureContentPolicy fixturePolicy;
   private final PreparationCatalog catalog;
   private final QuestionBankReadService readService;
   private final CurrentActor currentActor;
@@ -61,6 +66,7 @@ class QuestionBankService {
 
   QuestionBankService(
       QuestionRepository repository,
+      FixtureContentPolicy fixturePolicy,
       PreparationCatalog catalog,
       QuestionBankReadService readService,
       CurrentActor currentActor,
@@ -70,6 +76,7 @@ class QuestionBankService {
       MeterRegistry metrics,
       ObservationRegistry observations) {
     this.repository = repository;
+    this.fixturePolicy = fixturePolicy;
     this.catalog = catalog;
     this.readService = readService;
     this.currentActor = currentActor;
@@ -78,6 +85,15 @@ class QuestionBankService {
     this.events = events;
     this.metrics = metrics;
     this.observations = observations;
+  }
+
+  /** Fail closed before serving learners, including previously published snapshots. */
+  @PostConstruct
+  void verifyStoredContent() {
+    if (fixturePolicy.requiresAuthenticContent() && repository.hasPublishedFixture()) {
+      throw new IllegalStateException(
+          "Published fixture content detected; preserve the database and use a clean release dataset");
+    }
   }
 
   // ---- reads ---------------------------------------------------------------------------------
@@ -255,6 +271,9 @@ class QuestionBankService {
     Revision revision = revision(revisionId);
     requireStatus(revision, RevisionStatus.APPROVED, "revision_not_approved");
     requireComplete(revision);
+    RevisionContent content = revision.content();
+    fixturePolicy.requireAuthentic(
+        content.prompt(), content.explanation(), content.difficultyRationale());
     TopicContext context =
         catalog
             .findActiveTopicContext(new TopicId(revision.content().topicId()))

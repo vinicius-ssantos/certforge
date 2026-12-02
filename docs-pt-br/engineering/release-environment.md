@@ -13,7 +13,7 @@ Como o CertForge roda como imagens atrás de um proxy, o que essa configuração
 | `web` | construída do `web/Dockerfile` | nginx servindo o app web construído e fazendo proxy de `/api` para o `app`. É o único container feito para ser acessado por usuários. |
 
 ```sh
-just up            # ou, com questões de demonstração para praticar: just demo
+just up            # release real; just demo usa outro banco local
 
 # o mesmo sem o just:
 DB_PASSWORD=... BOOTSTRAP_ADMIN_EMAIL=... BOOTSTRAP_ADMIN_PASSWORD=... \

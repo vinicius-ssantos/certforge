@@ -94,21 +94,21 @@ Você precisa do Docker e, para a forma curta, do [just](https://github.com/case
 
 **Para revisar a interface sem dados fictícios**, use `just review` e abra `http://127.0.0.1:8082`. Esse ambiente possui um **banco próprio e vazio** na primeira execução; ele não modifica as sessões e questões da instalação em `http://localhost:8081`. O comando não importa nem publica questões por conta própria. Para disponibilizar questões reais, use o fluxo editorial de publicação *somente* sobre conteúdos efetivamente revisados, configurando `WEB_URL=http://127.0.0.1:8082`. Para interromper preservando os dados da revisão: `just review-down`.
 
-**Não execute E2E contra o banco de estudos.** `just e2e-release` cria outro projeto/volume exclusivo para testes em `http://127.0.0.1:8083`; as questões e objetivos E2E nunca são material de certificação. `just up` mantém o banco existente em `:8081` e, portanto, **não apaga fixtures anteriormente gravadas**. Mudar o idioma da interface não traduz automaticamente o texto técnico autoral das questões aprovadas.
+**Não execute E2E contra o banco de estudos.** `just e2e-release` cria outro projeto/volume exclusivo para testes em `http://127.0.0.1:8083`; as questões e objetivos E2E nunca são material de certificação. `just up` preserva o volume existente e recusa a inicialização se encontrar fixtures publicadas conhecidas ou objetivos sintéticos. Consulte [o procedimento de recuperação](docs/engineering/release-fixture-isolation.md); não apague o volume. Mudar o idioma da interface não traduz automaticamente o texto técnico autoral das questões aprovadas.
 
 
 ```sh
 just demo          # constrói, sobe e publica dez questões de demonstração claramente identificadas
 ```
 
-Ele fica em `http://localhost:8081`; entre como `admin@example.com` com `a long local password`. O `just` sozinho lista o resto: `just down`, `just logs app`, `just check`, `just verify`. No Windows as receitas rodam sob o Git Bash, que o `justfile` nomeia explicitamente porque o `bash` do PATH ali costuma ser o lançador do WSL, e uma distribuição WSL não tem Docker a menos que a integração esteja ligada.
+O ambiente isolado de demo fica em `http://localhost:8084`; entre como `admin@example.com` com `a long local password`. O `just` sozinho lista o resto: `just down`, `just logs app`, `just check`, `just verify`. No Windows as receitas rodam sob o Git Bash, que o `justfile` nomeia explicitamente porque o `bash` do PATH ali costuma ser o lançador do WSL, e uma distribuição WSL não tem Docker a menos que a integração esteja ligada.
 
 Sem o `just`, a mesma coisa:
 
 ```sh
 export DB_PASSWORD=local-only-password BOOTSTRAP_ADMIN_EMAIL=admin@example.com BOOTSTRAP_ADMIN_PASSWORD='a long local password'
-docker compose -f compose.release.yaml up --build -d       # http://localhost:8081
-node deploy/seed-demo.mjs                                   # as questões de demonstração
+WEB_PORT=8084 APP_PORT=8087 docker compose -p certforge-demo -f compose.release.yaml -f compose.demo.yaml up --build -d
+node deploy/seed-demo.mjs --url http://127.0.0.1:8084                                   # as questões de demonstração
 ```
 
 Essas questões de demonstração dizem no próprio texto que são dados de demonstração. Para o pacote real — vinte questões revisadas de Java SE 21 — dois comandos a mais o levam pelo fluxo editorial de verdade:

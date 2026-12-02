@@ -11,7 +11,7 @@ How CertForge runs as images behind a proxy, what that setup guarantees, and how
 | `web` | built from `web/Dockerfile` | nginx serving the built web app and proxying `/api` to `app`. This is the only container meant to be reached by users. |
 
 ```sh
-just up            # or, with demo questions to practise on: just demo
+just up            # authentic release; just demo uses a separate local database
 
 # the same without just:
 DB_PASSWORD=... BOOTSTRAP_ADMIN_EMAIL=... BOOTSTRAP_ADMIN_PASSWORD=... \

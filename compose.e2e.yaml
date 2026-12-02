@@ -7,3 +7,4 @@ services:
   app:
     environment:
       CERTFORGE_IDENTITY_THROTTLE_REGISTRATIONSPERIP: "1000"
+      CERTFORGE_CONTENT_ALLOW_FIXTURES: "true"
