@@ -92,21 +92,21 @@ You need Docker, and [just](https://github.com/casey/just) if you want the short
 
 For **review without fictional fixtures**, run `just review` and open `http://127.0.0.1:8082`. This uses a distinct empty-on-first-run project/volume, leaving the existing `:8081` release data untouched; no questions are seeded automatically. Use the editorial workflow with `WEB_URL=http://127.0.0.1:8082` to publish **only content with recorded approval**. Stop it with `just review-down` (the review data remains).
 
-Never run browser E2E tests against the learner's release/review databases. `just e2e-release` uses a distinct test volume and `http://127.0.0.1:8083`. `just up` preserves whatever data, including old E2E fixtures, already exists in the `:8081` volume. Changing the UI locale does not translate authored question text.
+Never run browser E2E tests against the learner's release/review databases. `just e2e-release` uses a distinct test volume and `http://127.0.0.1:8083`. `just up` preserves the existing `:8081` volume but refuses startup when published fixture content or synthetic exam objectives are detected. See the [recovery procedure](docs/engineering/release-fixture-isolation.md); do not reset the volume. Changing the UI locale does not translate authored question text.
 
 
 ```sh
 just demo          # builds, starts, and publishes ten clearly labelled demo questions
 ```
 
-It is then at `http://localhost:8081`; sign in as `admin@example.com` with `a long local password`. `just` on its own lists everything else: `just down`, `just logs app`, `just check`, `just verify`. On Windows the recipes run under Git Bash, which the `justfile` names outright because `bash` on the PATH there is usually the WSL launcher, and a WSL distribution has no Docker unless its integration is on.
+The isolated demo is at `http://localhost:8084`; sign in as `admin@example.com` with `a long local password`. `just` on its own lists everything else: `just down`, `just logs app`, `just check`, `just verify`. On Windows the recipes run under Git Bash, which the `justfile` names outright because `bash` on the PATH there is usually the WSL launcher, and a WSL distribution has no Docker unless its integration is on.
 
 Without `just`, the same thing:
 
 ```sh
 export DB_PASSWORD=local-only-password BOOTSTRAP_ADMIN_EMAIL=admin@example.com BOOTSTRAP_ADMIN_PASSWORD='a long local password'
-docker compose -f compose.release.yaml up --build -d       # http://localhost:8081
-node deploy/seed-demo.mjs                                   # the demo questions
+WEB_PORT=8084 APP_PORT=8087 docker compose -p certforge-demo -f compose.release.yaml -f compose.demo.yaml up --build -d
+node deploy/seed-demo.mjs --url http://127.0.0.1:8084       # isolated demo only
 ```
 
 Those demo questions say in their own text that they are demo data. For the real pack — twenty reviewed Java SE 21 questions — two more commands take it through the real editorial workflow:

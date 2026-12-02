@@ -1,5 +1,6 @@
 package dev.certforge.questionbank.internal;
 
+import dev.certforge.platform.FixtureContentPolicy;
 import dev.certforge.questionbank.Difficulty;
 import dev.certforge.questionbank.QuestionType;
 import dev.certforge.questionbank.RevisionStatus;
@@ -49,6 +50,16 @@ class QuestionRepository {
 
   QuestionRepository(JdbcClient jdbc) {
     this.jdbc = jdbc;
+  }
+
+  boolean hasPublishedFixture() {
+    return jdbc.sql(
+            "select exists (select 1 from certforge.qb_question_revision"
+                + " where (status = 'PUBLISHED' or published_at is not null)"
+                + " and (prompt ~* :marker or explanation ~* :marker or difficulty_rationale ~* :marker))")
+        .param("marker", FixtureContentPolicy.MARKER_PATTERN)
+        .query(Boolean.class)
+        .single();
   }
 
   // ---- questions and revisions ---------------------------------------------------------------

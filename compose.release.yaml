@@ -39,6 +39,7 @@ services:
       # Behind the web container the client address arrives in X-Forwarded-For, which that
       # container overwrites. Without this every client would share one rate-limit bucket.
       SERVER_FORWARD_HEADERS_STRATEGY: framework
+      CERTFORGE_CONTENT_ALLOW_FIXTURES: "false"
     # The backend is reachable from the host only, for health checks and operations.
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"

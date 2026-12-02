@@ -707,6 +707,26 @@ class PreparationCatalogIT {
    * and nothing could cite an objective because no objective could exist.
    */
   @Test
+  void syntheticObjectiveReadingsAreRefusedBeforeStorage() throws Exception {
+    String trackId = createTrack(slug());
+    String versionId = createExamVersion(trackId, "V1");
+    setObjectives(
+            versionId,
+            reading("E2E reading 1", "2026-10-22", "{\"key\":\"1.1\",\"title\":\"Synthetic\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("fixture_content_forbidden"));
+    setObjectives(
+            versionId,
+            reading("2026-01", "2026-10-22", "{\"key\":\"E2E-99.9\",\"title\":\"Synthetic\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("fixture_content_forbidden"));
+    send(get("/api/admin/catalog/tracks/" + trackId), admin, null)
+        .andExpect(
+            jsonPath("$.examVersions[?(@.label=='V1')].verifiedObjectives")
+                .value(org.hamcrest.Matchers.contains(nullValue())));
+  }
+
+  @Test
   void aVerifiedReadingOfTheObjectivesPageIsRecordedAndShown() throws Exception {
     String trackId = createTrack(slug());
     String versionId = createExamVersion(trackId, "V1");

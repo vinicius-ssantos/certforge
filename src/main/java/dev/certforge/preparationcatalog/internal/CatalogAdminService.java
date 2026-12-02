@@ -1,5 +1,6 @@
 package dev.certforge.preparationcatalog.internal;
 
+import dev.certforge.platform.FixtureContentPolicy;
 import dev.certforge.preparationcatalog.PublishedObjectiveClaims;
 import dev.certforge.preparationcatalog.TrackVersionId;
 import dev.certforge.preparationcatalog.internal.AdminViews.AdminExamVersionView;
@@ -14,11 +15,13 @@ import dev.certforge.preparationcatalog.internal.CatalogRows.ObjectiveSnapshotRo
 import dev.certforge.preparationcatalog.internal.CatalogRows.TopicRow;
 import dev.certforge.preparationcatalog.internal.CatalogRows.TrackRow;
 import dev.certforge.preparationcatalog.internal.CatalogRows.TrackVersionRow;
+import jakarta.annotation.PostConstruct;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,16 +30,30 @@ import org.springframework.transaction.annotation.Transactional;
  * regardless of the caller. Each command returns the updated view of the affected track.
  */
 @Service
+@DependsOnDatabaseInitialization
 class CatalogAdminService {
 
   static final Pattern SLUG = Pattern.compile("^[a-z0-9]+(-[a-z0-9]+)*$");
 
   private final CatalogRepository repository;
+  private final FixtureContentPolicy fixturePolicy;
   private final PublishedObjectiveClaims claims;
 
-  CatalogAdminService(CatalogRepository repository, PublishedObjectiveClaims claims) {
+  CatalogAdminService(
+      CatalogRepository repository,
+      PublishedObjectiveClaims claims,
+      FixtureContentPolicy fixturePolicy) {
     this.repository = repository;
+    this.fixturePolicy = fixturePolicy;
     this.claims = claims;
+  }
+
+  @PostConstruct
+  void verifyStoredContent() {
+    if (fixturePolicy.requiresAuthenticContent() && repository.hasFixtureObjectives()) {
+      throw new IllegalStateException(
+          "Fixture exam objectives detected; preserve the database and use a clean release dataset");
+    }
   }
 
   // ---- reads ---------------------------------------------------------------------------------
@@ -153,8 +170,10 @@ class CatalogAdminService {
       throw CatalogException.conflict(
           "objectives_need_an_exam", "Only a certification version has objectives to verify");
     }
+    fixturePolicy.requireAuthentic(snapshot.providerVersion());
     Set<String> keys = new HashSet<>();
     for (ObjectiveRow objective : objectives) {
+      fixturePolicy.requireAuthentic(objective.objectiveKey(), objective.title());
       if (!keys.add(objective.objectiveKey())) {
         throw CatalogException.invalid(
             "duplicate_objective_key", "An objective key appears more than once");

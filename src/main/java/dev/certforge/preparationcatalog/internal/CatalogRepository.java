@@ -1,5 +1,6 @@
 package dev.certforge.preparationcatalog.internal;
 
+import dev.certforge.platform.FixtureContentPolicy;
 import dev.certforge.preparationcatalog.TrackKind;
 import dev.certforge.preparationcatalog.internal.CatalogRows.MappingRow;
 import dev.certforge.preparationcatalog.internal.CatalogRows.ObjectiveRow;
@@ -43,6 +44,17 @@ class CatalogRepository {
 
   CatalogRepository(JdbcClient jdbc) {
     this.jdbc = jdbc;
+  }
+
+  boolean hasFixtureObjectives() {
+    return jdbc.sql(
+            "select exists (select 1 from certforge.catalog_exam_objective_snapshot"
+                + " where provider_version ~* :marker union all"
+                + " select 1 from certforge.catalog_exam_objective"
+                + " where objective_key ~* :marker or title ~* :marker)")
+        .param("marker", FixtureContentPolicy.MARKER_PATTERN)
+        .query(Boolean.class)
+        .single();
   }
 
   // ---- tracks --------------------------------------------------------------------------------

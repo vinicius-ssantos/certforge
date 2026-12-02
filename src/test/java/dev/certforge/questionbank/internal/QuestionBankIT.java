@@ -460,6 +460,32 @@ class QuestionBankIT {
   // ---- lifecycle -----------------------------------------------------------------------------
 
   @Test
+  void aKnownFixtureCannotBePublishedOrEnterLearnerSelection() throws Exception {
+    String[] ids = createComplete("E2E fixture question 526");
+    submit(ids[1]);
+    approve(ids[1]);
+    publish(ids[1])
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("fixture_content_forbidden"));
+    assertThat(bank.findPublished(new QuestionRevisionId(UUID.fromString(ids[1])))).isEmpty();
+    assertThat(bank.eligibleForTopic(new TopicId(UUID.fromString(TOPIC))))
+        .noneMatch(question -> question.prompt().contains("E2E fixture question 526"));
+  }
+
+  @Test
+  void aFixtureCannotBypassPublicationGuardThroughAiApproval() throws Exception {
+    User aiReviewer = user("AI_REVIEWER");
+    String[] ids = createComplete("Demo question 526");
+    submit(ids[1]);
+    send(post("/api/admin/question-revisions/" + ids[1] + "/ai-approve"), aiReviewer, "{}")
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("fixture_content_forbidden"));
+    send(get("/api/admin/questions/" + ids[0]), admin, null)
+        .andExpect(jsonPath("$.revisions[0].status").value("TECHNICAL_REVIEW"));
+    assertThat(bank.findPublished(new QuestionRevisionId(UUID.fromString(ids[1])))).isEmpty();
+  }
+
+  @Test
   void fullEditorialLifecycleEndsWithALearnerSafePublishedQuestion() throws Exception {
     String[] ids = createComplete("Which exception is checked?");
     assertThat(statusOf(bank, ids[1])).isEqualTo(RevisionStatus.DRAFT);

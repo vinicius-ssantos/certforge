@@ -18,7 +18,13 @@ const option = (name, fallback) => {
   const at = args.indexOf(`--${name}`);
   return at >= 0 ? args[at + 1] : fallback;
 };
-const web = option("web", process.env.E2E_BASE_URL ?? "http://localhost:8081");
+const hostedCi = process.env.CI === "true" && process.env.GITHUB_ACTIONS === "true";
+const web = option("web", process.env.E2E_BASE_URL ?? (hostedCi ? "http://localhost:8081" : "http://127.0.0.1:8083"));
+const allowed = hostedCi ? ["http://localhost:8081", "http://127.0.0.1:8081"] : ["http://localhost:8083", "http://127.0.0.1:8083"];
+if (!allowed.includes(web) || args.includes("--url")) {
+  console.error("Baseline seeding requires the disposable E2E stack; use --web, never the learner release.");
+  process.exit(2);
+}
 const rounds = Number(option("rounds", "30"));
 // The review queue is derived from the attempt history on read (ADR 0013), so its cost grows with
 // that history. Measuring it against an empty one would say nothing about the thing the ADR
