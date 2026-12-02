@@ -1,0 +1,3 @@
+## Design
+
+Use a cold copy of the stopped review volume mounted read-only at the source. Run PostgreSQL on the clone without network access and with default read-only transactions. Export editorial fields only, no identities, comments, learner responses or sessions. Base64 per JSON row protects UTF-8 on Windows. Compare canonical editorial fields against current source using repository pack readers and digest-aware review status. Evidence fields are assessed separately. Per-revision ledger stores source/digests, differences, structural flags and distinct semantic and learner verification status. A matching record does not prove semantic correctness or identity of the server's historical review digest.
