@@ -217,6 +217,8 @@ export const en = {
     objectives: "Official exam objectives (opens in a new tab)",
     practice: "Practice",
     practiceTopic: (topic: string) => `Practice ${topic}`,
+    availabilityChanged: "Question availability changed. The counts have been refreshed; choose an available topic to try again.",
+    practiceAvailability: (available: number, count: number) => `${available} published · ${count} per session`,
     noPublishedQuestions: "No questions published.",
     noPublishedTrack: "No questions available in this track.",
     topics: "Topics",

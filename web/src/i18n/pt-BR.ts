@@ -201,6 +201,8 @@ export const ptBR: Catalog = {
     objectives: "Objetivos oficiais do exame (abre em uma nova aba)",
     practice: "Praticar",
     practiceTopic: (topic: string) => `Praticar ${topic}`,
+    availabilityChanged: "A disponibilidade mudou. Consulte as quantidades atualizadas e tente novamente em um tópico disponível.",
+    practiceAvailability: (available: number, count: number) => `${available} publicadas · ${count} por sessão`,
     noPublishedQuestions: "Sem questões publicadas.",
     noPublishedTrack: "Esta trilha ainda não tem questões.",
     topics: "Tópicos",

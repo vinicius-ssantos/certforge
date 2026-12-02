@@ -227,9 +227,11 @@ class StudyService implements StudyLimits {
   }
 
   private void addTopicAvailability(TopicView topic, List<TopicAvailability> items) {
-    items.add(
-        new TopicAvailability(
-            topic.id().value(), questionBank.eligibleForTopic(topic.id()).size()));
+    int available = questionBank.eligibleForTopic(topic.id()).size();
+    int recommended =
+        Math.min(
+            available, Math.min(properties.defaultQuestionCount(), properties.maxQuestionCount()));
+    items.add(new TopicAvailability(topic.id().value(), available, recommended));
     for (TopicView child : topic.subtopics()) {
       addTopicAvailability(child, items);
     }

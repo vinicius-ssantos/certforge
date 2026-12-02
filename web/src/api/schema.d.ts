@@ -2141,6 +2141,8 @@ export interface components {
         TopicAvailability: {
             /** Format: int32 */
             available: number;
+            /** Format: int32 */
+            recommendedQuestionCount: number;
             /** Format: uuid */
             topicId: string;
         };
