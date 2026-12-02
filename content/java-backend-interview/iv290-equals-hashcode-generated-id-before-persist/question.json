@@ -22,7 +22,7 @@
       "key": "C",
       "text": "`HashSet.add()` always stores a defensive copy of the object's hash code computed at insertion time, and `contains()` compares against that stored copy; since the copy was made while the id was still null, the copy becomes permanently stale and no sequence of events could make `contains()` return true again.",
       "correct": false,
-      "explanation": "`HashSet` does not store a cached hash code per element; `hashCode()` is recomputed from the live object on each lookup. The mismatch comes from bucket placement happening once at insertion time, not from a stale cached value."
+      "explanation": "The backing HashMap in OpenJDK does store the insertion-time spread hash in its node, and lookup computes a fresh hash and compares it with the stored hash before testing key equality. The false part is the claim that this mismatch is permanently irreversible: restoring the original hash or removing and reinserting the element appropriately can restore lookup. The mutable hash violates the set key stability assumption; D describes the observed failure."
     },
     {
       "key": "D",
@@ -35,6 +35,10 @@
     {
       "title": "Hibernate ORM User Guide — Entity Identifier (equals/hashCode pitfalls with generated identifiers)",
       "url": "https://docs.hibernate.org/orm/6.4/userguide/html_single/Hibernate_User_Guide.html#entity-pojo-identifier"
+    },
+    {
+      "title": "OpenJDK 21 HashMap implementation ? Node.hash, hash, getNode and putVal",
+      "url": "https://raw.githubusercontent.com/openjdk/jdk21u/master/src/java.base/share/classes/java/util/HashMap.java"
     }
   ],
   "evidence": {
