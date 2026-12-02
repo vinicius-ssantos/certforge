@@ -6,6 +6,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import dev.certforge.labs.Egress;
@@ -21,6 +22,7 @@ import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -56,6 +58,50 @@ class VercelSandboxClientTest {
         new LabNetwork(egress),
         new LabFilesystem(512),
         new LabEvaluation(dev.certforge.labs.EvaluationType.DETERMINISTIC_PROBE, List.of()));
+  }
+
+  @Test
+  void missingOrBlankSettingsRefuseBeforeAnyProviderRequest() {
+    for (VercelSandboxProperties properties :
+        List.of(
+            new VercelSandboxProperties("", "team_123", "prj_123"),
+            new VercelSandboxProperties("test-token", " ", "prj_123"),
+            new VercelSandboxProperties("test-token", "team_123", null))) {
+      RestClient.Builder local = RestClient.builder();
+      MockRestServiceServer noRequests = MockRestServiceServer.bindTo(local).build();
+      VercelSandboxClient client = new VercelSandboxClient(local, properties);
+      assertThatThrownBy(() -> client.createSession(specWithEgress(Egress.NONE)))
+          .isInstanceOfSatisfying(
+              LabsException.class,
+              e -> {
+                assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+                assertThat(e.code()).isEqualTo("lab_sandbox_unavailable");
+                assertThat(e.getMessage()).doesNotContain("test-token", "team_123", "prj_123");
+              });
+      noRequests.verify();
+    }
+    assertThat(PROPERTIES.toString()).doesNotContain("test-token", "team_123", "prj_123");
+  }
+
+  @Test
+  void rejectsProviderAuthFailuresWithoutPropagatingProviderBody() {
+    for (HttpStatus status : List.of(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN)) {
+      VercelSandboxClient client = newClient();
+      server
+          .expect(requestTo("https://api.vercel.com/v2/sandboxes?teamId=team_123"))
+          .andRespond(withStatus(status).body("provider-sensitive-detail test-token"));
+      assertThatThrownBy(() -> client.createSession(specWithEgress(Egress.NONE)))
+          .isInstanceOfSatisfying(
+              LabsException.class,
+              e -> {
+                assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+                assertThat(e.code()).isEqualTo("lab_sandbox_unavailable");
+                assertThat(e.getMessage())
+                    .doesNotContain("provider-sensitive-detail", "test-token");
+                assertThat(e.getCause()).isNull();
+              });
+      server.verify();
+    }
   }
 
   @Test

@@ -128,6 +128,7 @@ export const ptBR: Catalog = {
     openRevisionExists: "Esta questão já tem uma versão em andamento.",
     topicNotActive: "Esse tópico não está ativo. Escolha outro.",
     forbidden: "Você não tem permissão para fazer isso.",
+    labSandboxUnavailable: "O serviço de execução do laboratório está temporariamente indisponível. Escolha outra atividade ou tente mais tarde. Se persistir, informe a referência abaixo ao suporte.",
     labNotFound: "Este laboratório não existe ou não está disponível.",
     labSessionNotFound: "Esta sessão de laboratório não existe mais. Inicie uma nova.",
     serverSide: "Algo deu errado do nosso lado. Tente de novo.",

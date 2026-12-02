@@ -1,5 +1,7 @@
 package dev.certforge.labs.internal;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -11,4 +13,18 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * external callers, so operators who already know those names recognize these.
  */
 @ConfigurationProperties("certforge.labs.vercel")
-record VercelSandboxProperties(String token, String teamId, String projectId) {}
+record VercelSandboxProperties(String token, String teamId, String projectId) {
+
+  List<String> missingSettings() {
+    List<String> missing = new ArrayList<>();
+    if (token == null || token.isBlank()) missing.add("VERCEL_TOKEN");
+    if (teamId == null || teamId.isBlank()) missing.add("VERCEL_TEAM_ID");
+    if (projectId == null || projectId.isBlank()) missing.add("VERCEL_PROJECT_ID");
+    return List.copyOf(missing);
+  }
+
+  @Override
+  public String toString() {
+    return "VercelSandboxProperties[credentials redacted]";
+  }
+}

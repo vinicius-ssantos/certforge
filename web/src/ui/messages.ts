@@ -88,6 +88,8 @@ export function errorMessage(error: unknown, t: Catalog): string {
       return t.errors.topicNotActive;
     case "forbidden":
       return t.errors.forbidden;
+    case "lab_sandbox_unavailable":
+      return t.errors.labSandboxUnavailable;
     case "lab_not_found":
       return t.errors.labNotFound;
     case "lab_session_not_found":

@@ -1,0 +1,3 @@
+## Design
+
+Vercel token, team and project identifiers are optional for the whole application but mandatory to create Vercel sessions. Missing or blank settings produce a startup warning listing names only and a stable HTTP 503 without any outbound provider call. Provider HTTP errors are mapped to the same sanitized problem, with status-only operator diagnostics. If startup fails after allocation, attempt to stop the microVM; provider TTL remains the fallback. No credential is forwarded to the web container or lab environment. E2E/demo explicitly blank the three variables even if the host has them. The global readiness probe remains unchanged so study and certification remain usable. The two Kubernetes labs remain on the separately tracked engine.

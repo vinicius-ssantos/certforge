@@ -113,6 +113,20 @@ describe("the labs catalog", () => {
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 
+  it("shows a safe recovery message when the execution service is unavailable", async () => {
+    renderApp({
+      "GET /api/labs": { body: [dockerLab] },
+      "POST /api/labs/docker-multistage-bloat-v1/sessions": problem(503, "lab_sandbox_unavailable"),
+    }, { path: "/labs" });
+    await userEvent.click(await screen.findByRole("button", { name: "Start lab" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("The lab execution service is temporarily unavailable.");
+    expect(alert).toHaveTextContent("contact support");
+    expect(alert).toHaveTextContent("req-test-0001");
+    expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+    expect(FakeWebSocket.instances).toHaveLength(0);
+  });
+
   it("starts a session and opens the lab's terminal", async () => {
     const user = userEvent.setup();
     const { fetch } = renderApp(
