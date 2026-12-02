@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Read-only, narrowly scoped verifier. Run only from an independently trusted revision.
 import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const repo = 'vinicius-ssantos/certforge';
 const base = '6d0f1a95a1c578a1351364eb1238ffa58a7329d4';
@@ -26,7 +27,7 @@ export async function verify(api) {
     p.base?.sha === base && p.head?.sha === head && p.base?.repo?.full_name === repo && p.head?.repo?.full_name === repo;
   if (!validPr(pr) || branch.commit?.sha !== base) fail('PR head/base or main changed; requalify policy and evidence');
   const changed = await api('pulls/546/files?per_page=100', true);
-  if (changed.length !== files.size || changed.some(f => !files.has(f.filename) || f.status !== 'added' || f.previous_filename)) fail('Unexpected changed files or criteria; trusted validation required');
+  if (changed.length !== files.size || new Set(changed.map(f => f.filename)).size !== files.size || changed.some(f => !files.has(f.filename) || f.status !== 'added' || f.previous_filename)) fail('Unexpected changed files or criteria; trusted validation required');
   const runs = (await api(`commits/${head}/check-runs?per_page=100`, true, 'check_runs'));
   const evidence = [];
   for (const [name, workflow] of required) {
@@ -51,20 +52,19 @@ export async function verify(api) {
   if (!validPr(await api('pulls/546')) || (await api('branches/main')).commit?.sha !== base) fail('PR or main changed while collecting evidence');
   return {repository:repo, pr:546, base, head, checks:evidence, limitation:'Read-only preflight, not branch protection or editorial/learner verification. Recheck immediately before any merge.'};
 }
-async function github(path, paginate=false, field) {
-  const values=[];
-  for (let page=1; page<=10; page++) {
-    const url = `https://api.github.com/repos/${repo}/${path}${path.includes('?')?'&':'?'}page=${page}`;
-    const response = await fetch(url, {signal: AbortSignal.timeout(10000), headers:{'Accept':'application/vnd.github+json','User-Agent':'certforge-inventory-gate','X-GitHub-Api-Version':'2022-11-28'}});
-    if (!response.ok) fail(`GitHub read failed: ${response.status} ${path}`);
-    const json = await response.json();
-    if (!paginate) return json;
-    const items = field ? json[field] : json;
-    if (!Array.isArray(items)) fail(`Invalid GitHub response: ${path}`);
-    values.push(...items);
-    if (!response.headers.get('link')?.includes('rel="next"')) return values;
-  }
-  fail(`Pagination limit exceeded: ${path}`);
+export async function github(path, paginate=false, field, run=spawnSync) {
+  const args = ['api', '--hostname', 'github.com', '--method', 'GET', '-H', 'Accept: application/vnd.github+json', '-H', 'X-GitHub-Api-Version: 2022-11-28'];
+  if (paginate) args.push('--paginate', '--slurp');
+  args.push(`repos/${repo}/${path}`);
+  const result = run('gh', args, {encoding:'utf8', timeout:30000, maxBuffer:16*1024*1024, stdio:['ignore','pipe','pipe'], env:{...process.env, GH_PROMPT_DISABLED:'1'}});
+  if (result.error || result.status !== 0) fail('GitHub read failed: gh unavailable, timed out, or existing authentication lacks repository/checks access; supply scoped read credentials through the operator environment');
+  let data;
+  try { data = JSON.parse(result.stdout); } catch { fail(`Invalid GitHub response: ${path}`); }
+  if (!paginate) return data;
+  if (!Array.isArray(data) || data.length > 10) fail(`Invalid or excessive GitHub pages: ${path}`);
+  const items = data.map(page => field ? page[field] : page);
+  if (items.some(page => !Array.isArray(page))) fail(`Invalid GitHub response: ${path}`);
+  return items.flat();
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try { console.log(JSON.stringify(await verify(github), null, 2)); }
