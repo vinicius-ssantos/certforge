@@ -264,9 +264,6 @@ jobs:
     name: Release images / scan, checks and end-to-end
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    permissions:
-      contents: read
-      packages: write
     env:
       COMPOSE_PROJECT_NAME: certforge-release
       DB_PASSWORD: ci-release-password-not-a-secret
@@ -375,21 +372,6 @@ jobs:
             sleep 2
           done
           echo "Contaminated database was not refused"; exit 1
-
-      # The exact images that were scanned and tested above, only from main. Deployments pin the
-      # digest printed in the job summary.
-      - name: Publish the verified images
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for name in app web; do
-            image="ghcr.io/$GITHUB_REPOSITORY-$name:$GITHUB_SHA"
-            docker tag "certforge-release-$name" "$image"
-            docker push "$image"
-            docker inspect --format '{{index .RepoDigests 0}}' "$image" | tee -a "$GITHUB_STEP_SUMMARY"
-          done
 
       - name: Keep the reports and logs of a failed run
         if: failure()
