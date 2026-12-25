@@ -25,9 +25,9 @@
           Security fixes ahead of the Spring Boot 4.1.1 managed versions (image scan, 2026-10-01):
           Tomcat 11.0.24 has critical advisories fixed in 11.0.25, and both Jackson lines have high
           ones fixed in 3.1.7 and 2.21.7. Remove each override once Spring Boot manages a version
-          at or above it.
+          at or above it. Tomcat moved to 11.0.29 for CVE-2026-118028 (image scan, 2026-12-25).
         -->
-        <tomcat.version>11.0.25</tomcat.version>
+        <tomcat.version>11.0.29</tomcat.version>
         <jackson-bom.version>3.1.7</jackson-bom.version>
         <jackson-2-bom.version>2.21.7</jackson-2-bom.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
